@@ -471,6 +471,9 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     await load(page, 'index.html');
     assert.ok(await page.locator('.dive__loader').isVisible(), 'loader shows while the 512 px pictures arrive');
     await diveReady(page);
+    // read T first: the dive drifts on while the checks below run, so a slow machine would overshoot
+    const t = await diveT(page);
+    assert.ok(t >= 4.1 && t < 4.6, 'opens at T = 4.1, got ' + t);
     assert.ok(await page.$eval('.dive__canvas', (c) => c.getContext('webgl2') instanceof WebGL2RenderingContext), 'webgl2');
     await page.waitForFunction(() => { const l = document.querySelector('.dive__loader'); return !l || getComputedStyle(l).visibility === 'hidden' || l.hidden; }, null, { timeout: 3000 });
     // fixed Sahan intro (owner request 1 Dec): no changing chapter headline
@@ -480,14 +483,14 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     const hl = await page.$eval('h1.dive__headline', (h) => { const b = h.querySelector('.dive__brand'), cs = getComputedStyle(b);
       return { same: cs.fontSize === getComputedStyle(h).fontSize, color: cs.color, rest: getComputedStyle(h).color, text: b.textContent.trim() }; });
     assert.equal(hl.text, 'Sahan Group'); assert.ok(hl.same, 'same size'); assert.notEqual(hl.color, hl.rest, 'highlighted');
+    // shown in full caps (owner request 1 Dec); the text stays mixed case so screen readers say it as words
+    assert.equal(await page.$eval('.dive__brand', (b) => getComputedStyle(b).textTransform), 'uppercase');
     assert.deepEqual(await page.$$eval('.dive__sectors li', (l) => l.map((x) => x.textContent.trim())), ['Real estate', 'Hospitality', 'F&B', 'Financial services', 'Logistics']);
     assert.equal(norm(await page.textContent('.dive__lede')), 'Five sectors, one group. A quarter-century of delivery behind every one.');
     assert.equal(await page.locator('.dive__label').count(), 0, 'no chapter label');
     assert.equal(await page.locator('.dive__card, .dive__cards').count(), 0, 'no white cards over the hero (owner request 30 Nov)');
     assert.match(norm(await page.textContent('.dive__hint')), /scroll to dive in/i);
     assert.ok(await page.locator('.dive__ruler').isVisible(), 'ruler on desktop');
-    const t = await diveT(page);
-    assert.ok(t >= 4.1 && t < 4.6, 'opens at T = 4.1, got ' + t);
     // the canvas really draws a picture (not the #0d1420 loading background)
     const [r, g, b] = await pixel(page, 720, 450);
     assert.ok(Math.abs(r - 13) + Math.abs(g - 20) + Math.abs(b - 32) > 30, 'centre pixel is still the night background: ' + [r, g, b]);

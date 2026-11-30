@@ -61,7 +61,7 @@
 }
 /* "Sahan Group" is the highlight, set at the same size as the rest of the headline */
 .dive__brand, .dive__line { display: block; }
-.dive__brand { color: var(--sun); }
+.dive__brand { color: var(--sun); text-transform: uppercase; letter-spacing: -.01em; }
 .dive__sectors {
   list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;
 }
