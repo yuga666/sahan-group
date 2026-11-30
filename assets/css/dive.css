@@ -133,7 +133,7 @@
   position: absolute; inset: 0; z-index: 5; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
   background: #0d1420; transition: opacity 1s ease, visibility 0s linear 1s;
 }
-.dive__loader-word { font: 400 40px/1 var(--font-display); letter-spacing: .2em; padding-left: .2em; }
+.dive__loader-word { display: block; width: 125px; height: auto; }
 .dive__loader-bar { position: relative; width: 160px; height: 1px; background: rgba(255, 255, 255, .18); overflow: hidden; }
 .dive__loader-fill {
   position: absolute; inset: 0; background: #fff; transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform .3s ease;
@@ -168,6 +168,8 @@ body:has(.dive) .site-header {
 }
 @keyframes dive-safety { to { opacity: 1; translate: none; } }
 @keyframes dive-giveup { to { opacity: 0; visibility: hidden; } }
+/* the hint would run into the cards on narrower desktops */
+@media (max-width: 1199px) { .dive__hint { display: none; } }
 /* the scroll hint fades away at the first scroll, drag or key */
 .dive.is-touched .dive__hint { opacity: 0; transition: opacity .5s ease; }
 
@@ -189,8 +191,6 @@ body:has(.dive) .site-header:not(.is-solid) .nav__list > .nav__item > a:is(:hove
 }
 body:has(.dive) .site-header:not(.is-solid) .nav__list > .nav__item > a[aria-current="page"]::after { display: none; }
 body:has(.dive) .site-header:not(.is-solid) .nav > .wordmark { color: #fff; }
-body:has(.dive) .site-header:not(.is-solid) .nav > .wordmark .wordmark__top { font-size: clamp(30px, 3.1vw, 46px); letter-spacing: .2em; padding-left: .2em; }
-body:has(.dive) .site-header:not(.is-solid) .nav > .wordmark .wordmark__bottom { color: #fff; }
 
 /* ==========================================================================
    Small screens

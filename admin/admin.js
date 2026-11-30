@@ -18,7 +18,7 @@
     maxImageBytes: 2 * 1024 * 1024,
     timeoutMs: 45000,
     sitePath: 'data/site.json',
-    pages: ['index.html', 'properties.html', 'careers.html', '404.html'],
+    pages: ['index.html', 'properties.html', 'careers.html', 'careers-thanks.html', '404.html'],
     scripts: ['data/verticals.json']   // plain-text files that also carry the contact details
   };
   /* Test mode: /admin/?branch=admin-sandbox reads and writes that branch instead

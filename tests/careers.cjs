@@ -90,6 +90,31 @@ module.exports = async function ({ BASE, read, test, newPage }) {
     await page.close();
   });
 
+  await test('privacy notice sits under the consent box, is linked to it, and the thanks page does not mark Careers current', async () => {
+    const page = await newPage();
+    await page.goto(URL_);
+    const note = page.locator('.cvform__privacy');
+    assert.match(await note.textContent(), /12 months/);
+    assert.match(await note.textContent(), /careers@sahangroup\.lk/);
+    const id = await note.getAttribute('id');
+    assert.ok((await page.getAttribute('#cv-consent', 'aria-describedby')).split(' ').includes(id));
+    await page.goto(BASE + 'careers-thanks.html');
+    assert.equal(await page.locator('[aria-current]').count(), 0);
+    await page.close();
+  });
+
+  await test('a valid submit shows a Sending state and disables the button', async () => {
+    const page = await newPage();
+    await page.route('**/careers-thanks.html', async (r) => { if (r.request().method() === 'POST') await new Promise((x) => setTimeout(x, 4000)); return r.fulfill({ status: 200, contentType: 'text/html', body: 'ok' }); });
+    await page.goto(URL_);
+    await fill(page);
+    await page.setInputFiles('#cv-file', pdf());
+    const st = await page.evaluate(async () => { document.querySelector('form[name=careers]').requestSubmit(); await new Promise((x) => setTimeout(x, 50)); const b = document.querySelector('form[name=careers] [type=submit]'); return [b.disabled, b.textContent]; });
+    assert.equal(st[0], true);
+    assert.match(st[1], /Sending/);
+    await page.close();
+  });
+
   await test('a valid submission POSTs multipart to /careers-thanks.html with form-name and the file', async () => {
     const page = await newPage();
     let req = null;

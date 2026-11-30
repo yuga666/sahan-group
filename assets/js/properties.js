@@ -161,7 +161,7 @@
       .filter(function (p) { return p && p.published === true && str(p.name); });
     while (root.firstChild) root.removeChild(root.firstChild);
     if (!items.length) {
-      root.appendChild(el('p', 'portfolio__empty', 'New Sahan Homes developments will be listed here as they launch.'));
+      root.appendChild(el('p', 'portfolio__empty', 'Properties from Sahan Group will appear here.'));
       return 0;
     }
     items.forEach(function (p, i) {

@@ -47,11 +47,18 @@
   file.addEventListener('change', checkFile);
   form.addEventListener('submit', function (e) {
     var bad = checkAll();
-    if (bad) { e.preventDefault(); bad.focus(); }
+    if (bad) { e.preventDefault(); bad.focus(); return; }
+    var btn = form.querySelector('[type=submit]');
+    if (btn && !btn.disabled) { btn.setAttribute('data-label', btn.innerHTML); btn.textContent = 'Sending\u2026'; setTimeout(function () { btn.disabled = true; }, 0); }
   });
   RULES.forEach(function (r) {
     var el = form.querySelector('#' + r[0]);
     el.addEventListener('blur', function () { if (el.value) setError(el, r[1](el.value, el)); });
+  });
+
+  window.addEventListener('pageshow', function () {
+    var btn = form.querySelector('[type=submit]');
+    if (btn && btn.hasAttribute('data-label')) { btn.innerHTML = btn.getAttribute('data-label'); btn.removeAttribute('data-label'); btn.disabled = false; }
   });
 
   ['dragenter', 'dragover'].forEach(function (t) { zone.addEventListener(t, function () { zone.classList.add('is-over'); }); });

@@ -377,6 +377,7 @@
    Portfolio (cards rendered by properties.js from data/properties.json)
    ========================================================================== */
 .portfolio { background: var(--sand-2); }
+.portfolio .eyebrow, .portfolio .display em { color: var(--sun-deeper); }
 .portfolio__grid { display: grid; gap: clamp(16px, 2vw, 24px); }
 .portfolio__fallback a, .portfolio__empty { color: var(--ink-soft); }
 .portfolio__error { margin-top: 12px; }

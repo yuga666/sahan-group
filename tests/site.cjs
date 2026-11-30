@@ -55,7 +55,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
 
   console.log('\nShell: nav, wordmark, logos');
 
-  await test('Every page has the same nav: Home (About us, Verticals), Properties, Careers, Contact us; SAHAN/GROUP wordmark links to /', async () => {
+  await test('Every page has the same nav: Home (About us, Verticals), Properties, Careers, Contact us; Sahan Group logo links to /', async () => {
     for (const p of PAGES) {
       const page = await newPage({ viewport: { width: 1440, height: 900 } });
       await load(page, p);
@@ -65,10 +65,11 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
       assert.deepEqual(await home.locator('ul a').evaluateAll((as) => as.map((a) => a.getAttribute('href'))), ['/#about', '/#verticals'], p + ' Home submenu');
       const wm = page.locator('header nav a.wordmark');
       assert.equal(await wm.getAttribute('href'), '/', p + ' wordmark href');
-      assert.equal(norm(await wm.textContent()), 'SAHAN GROUP', p + ' wordmark text');
-      assert.equal(await wm.locator('img').count(), 0, p + ' wordmark must be text');
-      const fonts = await wm.evaluate((a) => [...a.children].map((c) => getComputedStyle(c).fontFamily));
-      assert.match(fonts[0], /Marcellus/); assert.match(fonts[1], /Poppins/);
+      assert.equal(await wm.locator('img[src="/assets/img/brand/sahan-group-logo-light.webp"][alt="Sahan Group"]').count(), 1, p + ' header shows the Sahan Group logo');
+      const fl = page.locator('footer a.wordmark img[src="/assets/img/brand/sahan-group-logo-light.webp"][alt="Sahan Group"]');
+      assert.equal(await fl.count(), 1, p + ' footer shows the Sahan Group logo');
+      const bh = await wm.locator('img').boundingBox();
+      assert.ok(bh.height >= 36 && bh.height <= 56, p + ' header logo height ' + bh.height);
       await page.close();
     }
   });
@@ -81,6 +82,13 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
       assert.deepEqual(cur, [label], p);
       await page.close();
     }
+  });
+
+  await test('Home has no founder quote block and no founder text', async () => {
+    const html = read('index.html');
+    assert.ok(!/founder/i.test(html), 'index.html mentions a founder');
+    assert.ok(!/Godegama/i.test(html), 'index.html names the founder');
+    assert.ok(!/class="quote|<blockquote/.test(html), 'index.html has a quote block');
   });
 
   await test('Logo images appear only inside #verticals — never in header, footer or anywhere else', async () => {
@@ -428,7 +436,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     assert.equal(norm(await page.textContent('.dive__headline')), 'Building the Skyline');
     assert.equal(await page.locator('.dive__headline .dive__line').count(), 2);
     assert.equal(norm(await page.textContent('.dive__next-title')), 'Infinity Pool');
-    assert.equal(norm(await page.textContent('.dive__next-line')), 'Heated, 25 m, level 52');
+    assert.equal(norm(await page.textContent('.dive__next-line')), 'Still water, golden light');
     assert.equal(await page.getAttribute('.dive__next-thumb', 'src'), pictureUrl(PICTURES[5].file, 512));
     const h = parseInt(await page.textContent('.dive__height-num'), 10);
     assert.ok(h >= 225 && h <= 234, 'height ' + h);
@@ -521,6 +529,22 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     await page.click('.dive__card--next');
     await page.waitForTimeout(700);
     assert.ok((await diveT(page)) - t0 > 0.4);
+    await page.close();
+  });
+
+  await test('At 1024x768 the scroll hint is hidden and cannot overlap the cards', async () => {
+    const page = await newPage({ viewport: { width: 1024, height: 768 } });
+    await load(page, 'index.html');
+    await diveReady(page);
+    const hint = await page.locator('.dive__hint').boundingBox();
+    if (hint && await page.locator('.dive__hint').isVisible()) {
+      for (const sel of ['.dive__card--next', '.dive__card--height']) {
+        const c = await page.locator(sel).boundingBox();
+        const hit = hint.x < c.x + c.width && hint.x + hint.width > c.x && hint.y < c.y + c.height && hint.y + hint.height > c.y;
+        assert.ok(!hit, 'scroll hint overlaps ' + sel);
+      }
+    }
+    assert.equal(await page.locator('.dive__hint').isVisible(), false, 'hint hidden below 1200px');
     await page.close();
   });
 

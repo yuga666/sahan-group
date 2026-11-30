@@ -17,6 +17,7 @@
 .why__card h3 { font: 400 1.45rem/1.15 var(--font-display); }
 .why__card p:last-child { color: var(--ink-soft); font-size: .95rem; }
 .why__card--link { background: var(--sand-2); }
+.why__card--link .why__tag { color: var(--sun-deeper); }
 .why__card--link a { display: inline-flex; align-items: center; gap: .4em; min-height: 44px; font-weight: 600; color: var(--lagoon); text-underline-offset: 4px; }
 
 /* ---------- steps ---------- */
@@ -32,6 +33,7 @@
 
 /* ---------- apply ---------- */
 .apply { background: var(--sand-2); }
+.apply .eyebrow, .apply .display em, .apply .field label span { color: var(--sun-deeper); }
 .apply__grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(32px, 6vw, 88px); align-items: start; }
 .apply__intro { display: grid; gap: 20px; position: sticky; top: calc(var(--header-h) + 24px); }
 .apply__fallback { padding: 16px 20px; border-radius: 16px; border: 1px dashed rgba(23, 26, 33, .28); color: var(--ink-soft); overflow-wrap: anywhere; }
@@ -41,6 +43,8 @@
   padding: clamp(24px, 4vw, 48px); border-radius: calc(var(--radius) + 6px); background: #fffaf2; border: 1px solid var(--line-sand);
   display: grid; gap: 18px; align-content: start; box-shadow: 0 30px 70px -44px rgba(13, 20, 32, .5);
 }
+.cvform__privacy { font-size: .85rem; line-height: 1.55; color: var(--ink-soft); }
+.cvform__privacy a { color: var(--lagoon); font-weight: 600; }
 .cvform__note { font-size: .85rem; color: var(--ink-soft); }
 .cvform__actions { margin-top: 4px; }
 .field { display: grid; gap: 6px; min-width: 0; align-content: start; }

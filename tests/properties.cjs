@@ -23,7 +23,8 @@ const norm = (s) => s.replace(/\s+/g, ' ').trim();
 const AVORA_MAP = 'https://www.google.com/maps/search/?api=1&query=136%2F4%20Gampaha%20Road%2C%20Miriswatta%2C%20Sri%20Lanka';
 /* Statements that are not in docs/AVORA-FACTS.md and must not reappear. */
 const INVENTED = [/first residence/i, /parking below/i, /small community/i, /from the piles up/i, /fitness space with a view/i,
-  /short drive away/i, /Floors above/i, /Private apartments/i, /slender/i, /timber, stone and glass/i, /Sahan Homes/];
+  /short drive away/i, /Floors above/i, /Private apartments/i, /slender/i, /timber, stone and glass/i, /Sahan Homes/,
+  /Open, bright rooms that flow together/i, /Rooms made for rest/i, /Fine finishes, from flooring to fittings/i];
 
 module.exports = async function ({ BASE, read, test, newPage }) {
   const URL_ = BASE + 'properties.html';
@@ -73,10 +74,10 @@ module.exports = async function ({ BASE, read, test, newPage }) {
     const page = await newPage({ viewport: { width: 1440, height: 900 } });
     await load(page);
     await page.locator('[data-portfolio] .pcard').first().waitFor();
-    const bad = await page.$$eval('img, source', (els) => els.map((e) => e.currentSrc || e.src || e.srcset).filter((s) => /logo|\/brand\/|mark-(dark|light)/i.test(s)));
+    const bad = await page.$$eval('img, source', (els) => els.map((e) => e.currentSrc || e.src || e.srcset).filter((s) => /logos\/|mark-(dark|light)/i.test(s)));
     assert.deepEqual(bad, []);
     for (const f of ['properties.html', 'assets/css/properties.css', 'assets/js/avora.js'])
-      assert.ok(!/logos\/|logo-(dark|light)|logo-stacked|mark-(dark|light)/.test(read(f)), f + ' references a logo');
+      assert.ok(!/logos\/|(?<!group-)logo-(dark|light)|logo-stacked|mark-(dark|light)/.test(read(f)), f + ' references a logo');
     await page.close();
   });
 

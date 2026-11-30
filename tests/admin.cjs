@@ -140,7 +140,7 @@ module.exports = async function ({ ROOT, BASE, read, test, watchErrors, newPage 
     assert.deepEqual(authErrors, []);
     assert.equal(calls.filter((c) => c.path === '/git/commits').length, 1);
     const files = committedFiles(calls);
-    for (const pg of ['index.html', 'properties.html', 'careers.html', '404.html']) {
+    for (const pg of require('fs').readdirSync(require('path').resolve(__dirname, '..')).filter((f) => f.endsWith('.html'))) {
       const t = files[pg];
       assert.ok(t, pg + ' should be rewritten');
       assert.ok(!t.includes('info@sahangroup.lk'), pg + ' still has the old email');
