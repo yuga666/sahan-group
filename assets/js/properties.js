@@ -138,9 +138,9 @@
     if (href) {
       var a = el('a', 'btn btn--sm btn--ghost pcard__cta');
       a.href = href;
-      if (/^https:/i.test(href)) { a.target = '_blank'; a.rel = 'noopener'; }
+      if (/^https:/i.test(href)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
       a.appendChild(document.createTextNode('Explore'));
-      var sr = el('span', 'visually-hidden', ' ' + (str(p.name) || 'property'));
+      var sr = el('span', 'sr-only visually-hidden', ' ' + (str(p.name) || 'property'));
       a.appendChild(sr);
       var arrow = document.createElementNS(SVG, 'svg');
       arrow.setAttribute('class', 'ico');

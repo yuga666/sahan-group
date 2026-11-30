@@ -1,6 +1,6 @@
 /* Sahan Group site checks.
    Run:  cd tests && npm install && node run.cjs          (all suites, dive-math unit tests first)
-         node run.cjs site | node run.cjs admin            (one suite)
+         node run.cjs site | properties | admin           (one suite)
    In the cloud:  PW_CHROMIUM_PATH=/opt/pw-browsers/chromium node run.cjs
    Serves the site locally with the same Content-Security-Policy as netlify.toml and drives
    Chromium with Playwright. No test touches the network: images.higgs.ai is stubbed with a
@@ -85,7 +85,7 @@ function watchErrors(page) {
     process.stdout.write(r.stdout + r.stderr);
     results.push([r.status === 0 ? 'PASS' : 'FAIL', 'dive-math unit tests']);
   }
-  for (const suite of ['site', 'admin']) {
+  for (const suite of ['site', 'properties', 'admin']) {
     if (only && only !== suite) continue;
     await require('./' + suite + '.cjs')(ctx);
   }

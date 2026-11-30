@@ -3,20 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Properties — AVORA Residences | Sahan Group</title>
-  <meta name="description" content="AVORA Residences by Sahan Homes: new apartments above Gampaha. Full details are on their way.">
+  <title>AVORA Residences, Gampaha — Properties | Sahan Group</title>
+  <meta name="description" content="AVORA Residences by Sahan Group: 24 apartments over 10 floors in Gampaha. 2, 3 &amp; 4 bedrooms from LKR 24M, completion 2029. Away from the rush. Close to what matters.">
   <meta name="theme-color" content="#0d1420">
   <link rel="icon" href="/assets/img/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Properties — AVORA Residences | Sahan Group">
-  <meta property="og:description" content="AVORA Residences by Sahan Homes: new apartments above Gampaha. Full details are on their way.">
+  <meta property="og:title" content="AVORA Residences, Gampaha — Properties | Sahan Group">
+  <meta property="og:description" content="AVORA Residences by Sahan Group: 24 apartments over 10 floors in Gampaha. 2, 3 &amp; 4 bedrooms from LKR 24M, completion 2029. Away from the rush. Close to what matters.">
   <meta property="og:image" content="/assets/img/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/assets/fonts/marcellus-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/site.css?v=20261130">
+  <link rel="stylesheet" href="/assets/css/properties.css?v=20261130">
   <script type="module" src="/assets/js/site.js?v=20261130"></script>
+  <script type="module" src="/assets/js/avora.js?v=20261130"></script>
+  <script src="/assets/js/properties.js?v=20261130" defer></script>
 </head>
 <body>
   <svg class="sr-only" aria-hidden="true" focusable="false">
@@ -72,15 +75,382 @@
   </header>
 
   <main id="main">
-    <section class="page-intro on-dark" aria-labelledby="page-title">
-      <img class="page-intro__img" src="/assets/img/avora-twilight-1200.webp" alt="" width="1200" height="900">
+    <!-- ======================= Hero ======================= -->
+    <section class="avora-hero on-dark" id="avora" aria-labelledby="avora-title">
+      <div class="avora-hero__media">
+        <img class="avora-hero__img" src="/assets/img/avora-brochure/aerial-dusk.webp" srcset="/assets/img/avora-brochure/aerial-dusk-800.webp 800w, /assets/img/avora-brochure/aerial-dusk.webp 1600w" sizes="100vw" alt="AVORA Residences rising above the treetops of Gampaha at dusk, with its rooftop pool lit" width="1600" height="893" fetchpriority="high" data-parallax>
+      </div>
+      <div class="wrap avora-hero__inner">
+        <p class="eyebrow avora-hero__eyebrow">A property by Sahan Group · Gampaha</p>
+        <h1 class="avora-hero__title" id="avora-title"><span class="avora-hero__name">AVORA</span> <span class="avora-hero__sub">Residences</span></h1>
+        <p class="avora-hero__tagline">Away from the rush. <em>Close to what matters.</em></p>
+        <ul class="chips" aria-label="Key facts">
+          <li><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Gampaha</li>
+          <li>10 floors</li>
+          <li>24 apartments</li>
+          <li>2, 3 &amp; 4 bedrooms</li>
+          <li>From LKR 24M</li>
+          <li>Completion 2029</li>
+        </ul>
+        <div class="avora-hero__actions">
+          <a class="btn btn--sun" href="#enquire">Register interest <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn--ghost" href="#layouts">View layouts</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= Facts strip ======================= -->
+    <section class="facts" aria-label="AVORA at a glance">
       <div class="wrap">
-        <p class="eyebrow">Properties</p>
-        <h1 class="display" id="page-title">AVORA Residences, <em>coming home</em>.</h1>
-        <p class="lede">Our new apartments above Gampaha by Sahan Homes. We are building a brand-new page for AVORA — in the meantime, our team is happy to tell you everything.</p>
-        <div class="page-intro__actions">
-          <a class="btn btn--sun" href="/#contact">Talk to our team <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
-          <a class="btn btn--ghost" href="/#verticals">Meet our companies</a>
+        <ul class="facts__list" data-stagger>
+          <li class="fact reveal"><p class="fact__num"><span data-count="10">10</span></p><p class="fact__label">Floors above Gampaha</p></li>
+          <li class="fact reveal"><p class="fact__num"><span data-count="24">24</span></p><p class="fact__label">Private apartments</p></li>
+          <li class="fact reveal"><p class="fact__num"><small>LKR</small><span data-count="24">24</span><small>M</small></p><p class="fact__label">Starting price</p></li>
+          <li class="fact reveal"><p class="fact__num"><span data-count="2029">2029</span></p><p class="fact__label">Completion · construction from 2027</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ======================= 3D walk-through ======================= -->
+    <section class="walk on-dark" id="walk" aria-labelledby="walk-title">
+      <div class="walk__stage">
+        <div class="walk__intro wrap">
+          <p class="eyebrow">A walk through AVORA</p>
+          <h2 class="walk__title" id="walk-title">Step inside.</h2>
+          <p class="walk__hint" aria-hidden="true">Keep scrolling to move through the building</p>
+        </div>
+        <div class="walk__world">
+          <figure class="walk__item" style="--i:0;--side:0;--y:-2">
+            <img src="/assets/img/avora-brochure/tower-day.webp" srcset="/assets/img/avora-brochure/tower-day-800.webp 800w, /assets/img/avora-brochure/tower-day.webp 920w" sizes="(max-width: 760px) 80vw, 560px" alt="The AVORA tower in daylight: white balconies, timber accents and a crown of greenery" width="920" height="920">
+            <figcaption><b>Designed to Feel Different.</b> Clean lines, contemporary forms, warm material accents.</figcaption>
+          </figure>
+          <figure class="walk__item" style="--i:1;--side:-1;--y:1">
+            <img src="/assets/img/avora-brochure/living-lounge.webp" srcset="/assets/img/avora-brochure/living-lounge-800.webp 800w, /assets/img/avora-brochure/living-lounge.webp 906w" sizes="(max-width: 760px) 80vw, 720px" alt="A calm living room with a soft sofa, timber wall panels and a sculpted pendant light" width="906" height="506" loading="lazy">
+            <figcaption><b>The Art of Quiet Living.</b> Luxury is not simply what you see — it’s how you feel.</figcaption>
+          </figure>
+          <figure class="walk__item" style="--i:2;--side:1;--y:-1">
+            <img src="/assets/img/avora-brochure/living-dining.webp" srcset="/assets/img/avora-brochure/living-dining-800.webp 800w, /assets/img/avora-brochure/living-dining.webp 1600w" sizes="(max-width: 760px) 80vw, 720px" alt="An open living and dining room with a long table, a chandelier and full-height windows" width="1600" height="894" loading="lazy">
+            <figcaption><b>Designed Around the Way You Live.</b> Open, bright rooms that flow together.</figcaption>
+          </figure>
+          <figure class="walk__item" style="--i:3;--side:0;--y:1">
+            <img src="/assets/img/avora-brochure/rooftop-pool.webp" srcset="/assets/img/avora-brochure/rooftop-pool-800.webp 800w, /assets/img/avora-brochure/rooftop-pool.webp 1600w" sizes="(max-width: 760px) 80vw, 720px" alt="The rooftop pool and sun deck at golden hour, edged with planting" width="1600" height="893" loading="lazy">
+            <figcaption><b>Above the Everyday.</b> Your moment of calm, above it all.</figcaption>
+          </figure>
+          <figure class="walk__item" style="--i:4;--side:-1;--y:-1">
+            <img src="/assets/img/avora-brochure/sky-gym.webp" srcset="/assets/img/avora-brochure/sky-gym-800.webp 800w, /assets/img/avora-brochure/sky-gym.webp 1600w" sizes="(max-width: 760px) 80vw, 720px" alt="The sky gym: treadmills and weights facing a wall of glass over the city at sunset" width="1600" height="893" loading="lazy">
+            <figcaption><b>Space for Your Own Rhythm.</b> Move with purpose in a dedicated fitness space.</figcaption>
+          </figure>
+          <figure class="walk__item" style="--i:5;--side:1;--y:1">
+            <img src="/assets/img/avora-brochure/garden-walk.webp" srcset="/assets/img/avora-brochure/garden-walk-800.webp 800w, /assets/img/avora-brochure/garden-walk.webp 1600w" sizes="(max-width: 760px) 80vw, 720px" alt="Two residents strolling through lush landscaped gardens under palms" width="1600" height="893" loading="lazy">
+            <figcaption><b>Find Your Calm.</b> Landscaped surroundings to slow down in.</figcaption>
+          </figure>
+          <figure class="walk__item" style="--i:6;--side:0;--y:-2">
+            <img src="/assets/img/avora-brochure/bedroom-suite.webp" srcset="/assets/img/avora-brochure/bedroom-suite-800.webp 800w, /assets/img/avora-brochure/bedroom-suite.webp 884w" sizes="(max-width: 760px) 70vw, 460px" alt="A serene bedroom with soft linen and a tall window looking over the trees" width="884" height="1183" loading="lazy">
+            <figcaption><b>More Than a Place to Come Home To.</b> Rooms made for rest.</figcaption>
+          </figure>
+          <figure class="walk__item" style="--i:7;--side:-1;--y:1">
+            <img src="/assets/img/avora-brochure/dressing.webp" srcset="/assets/img/avora-brochure/dressing-800.webp 800w, /assets/img/avora-brochure/dressing.webp 809w" sizes="(max-width: 760px) 80vw, 720px" alt="A bedroom with a timber dressing area, built-in wardrobe and wide windows" width="809" height="452" loading="lazy">
+            <figcaption><b>Considered in Every Detail.</b> Fine finishes, from flooring to fittings.</figcaption>
+          </figure>
+          <figure class="walk__item" style="--i:8;--side:1;--y:-1">
+            <img src="/assets/img/avora-brochure/night-aerial.webp" srcset="/assets/img/avora-brochure/night-aerial-800.webp 800w, /assets/img/avora-brochure/night-aerial.webp 1600w" sizes="(max-width: 760px) 80vw, 720px" alt="AVORA lit up at night among the lights of Gampaha and the roads beyond" width="1600" height="889" loading="lazy">
+            <figcaption><b>Connected to Growth.</b> Convenient access to the expressway and key destinations.</figcaption>
+          </figure>
+          <figure class="walk__item" style="--i:9;--side:0;--y:0">
+            <img src="/assets/img/avora-brochure/skyline-panorama.webp" srcset="/assets/img/avora-brochure/skyline-panorama-800.webp 800w, /assets/img/avora-brochure/skyline-panorama.webp 1600w" sizes="(max-width: 760px) 86vw, 860px" alt="A wide view of AVORA standing above a sea of green under a soft evening sky" width="1600" height="851" loading="lazy">
+            <figcaption><b>Come Home to a Different Pace.</b> Away from the rush. Close to what matters.</figcaption>
+          </figure>
+        </div>
+        <div class="walk__progress" aria-hidden="true" data-progress="0">
+          <span class="walk__count">01 / 10</span>
+          <span class="walk__bar"><span class="walk__fill"></span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= Story: quiet living ======================= -->
+    <section class="section story" id="living" aria-labelledby="living-title">
+      <div class="wrap story__grid">
+        <div class="story__text">
+          <p class="eyebrow reveal">The Art of Quiet Living</p>
+          <h2 class="display reveal" id="living-title">Designed to feel <em>different</em>.</h2>
+          <p class="lede reveal">Luxury is not simply what you see — it’s how you feel. AVORA brings contemporary architecture to Gampaha: clean lines, contemporary forms and warm material accents, ten floors above the trees.</p>
+          <p class="reveal">Just 24 apartments share the building, in 2, 3 and 4 bedroom layouts, with secure parking below and leisure on the roof. It is built by Sahan Engineering &amp; Construction, a member of the Sahan Group of Companies, with 25 years in construction behind every floor.</p>
+          <ul class="story__points" data-stagger>
+            <li class="reveal"><b>24</b><span>apartments only — a quieter building</span></li>
+            <li class="reveal"><b>25 yrs</b><span>of building by Sahan Group</span></li>
+          </ul>
+        </div>
+        <div class="story__media reveal">
+          <div class="story__frame story__frame--tall"><img src="/assets/img/avora-brochure/tower-day.webp" srcset="/assets/img/avora-brochure/tower-day-800.webp 800w, /assets/img/avora-brochure/tower-day.webp 920w" sizes="(max-width: 900px) 90vw, 520px" alt="AVORA’s façade of white balconies and warm timber fins against a blue sky" width="920" height="920" loading="lazy" data-parallax></div>
+          <div class="story__frame story__frame--small"><img src="/assets/img/avora-brochure/living-lounge-800.webp" alt="" width="800" height="447" loading="lazy"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= Story: amenities (deep green) ======================= -->
+    <section class="section amenities on-dark" id="amenities" aria-labelledby="amenities-title">
+      <div class="wrap">
+        <div class="section__head">
+          <p class="eyebrow reveal">Life at AVORA</p>
+          <h2 class="display reveal" id="amenities-title">More than a place to <em>come home to</em>.</h2>
+          <p class="lede reveal">Rooftop leisure, fitness and wellness, and landscaped spaces — shared by a small community of neighbours.</p>
+        </div>
+        <ul class="amenities__grid" data-stagger>
+          <li class="amenity amenity--wide reveal">
+            <div class="amenity__media"><img src="/assets/img/avora-brochure/rooftop-pool.webp" srcset="/assets/img/avora-brochure/rooftop-pool-800.webp 800w, /assets/img/avora-brochure/rooftop-pool.webp 1600w" sizes="(max-width: 900px) 92vw, 760px" alt="Loungers beside the rooftop pool, high above the city" width="1600" height="893" loading="lazy" data-parallax></div>
+            <div class="amenity__body"><p class="amenity__kicker">Rooftop leisure</p><h3>Above the Everyday.</h3><p>A rooftop pool for your moment of calm, above it all.</p></div>
+          </li>
+          <li class="amenity reveal">
+            <div class="amenity__media"><img src="/assets/img/avora-brochure/sky-gym-800.webp" alt="The sky gym with city views through full-height glass" width="800" height="446" loading="lazy" data-parallax></div>
+            <div class="amenity__body"><p class="amenity__kicker">Fitness &amp; wellness</p><h3>Space for Your Own Rhythm.</h3><p>Move with purpose: a dedicated fitness space with a view.</p></div>
+          </li>
+          <li class="amenity reveal">
+            <div class="amenity__media"><img src="/assets/img/avora-brochure/garden-walk-800.webp" alt="Landscaped garden paths lined with palms and flowers" width="800" height="447" loading="lazy" data-parallax></div>
+            <div class="amenity__body"><p class="amenity__kicker">Landscaped spaces</p><h3>Find Your Calm.</h3><p>Green, landscaped surroundings to slow down in.</p></div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ======================= Story: details ======================= -->
+    <section class="section details" id="details" aria-labelledby="details-title">
+      <div class="wrap details__grid">
+        <div class="details__media reveal">
+          <img src="/assets/img/avora-brochure/bedroom-above.webp" srcset="/assets/img/avora-brochure/bedroom-above-800.webp 800w, /assets/img/avora-brochure/bedroom-above.webp 1600w" sizes="(max-width: 900px) 92vw, 560px" alt="Looking down on a bedroom with timber panelling, soft rugs and dappled sunlight" width="1600" height="893" loading="lazy" data-parallax>
+        </div>
+        <div>
+          <div class="section__head">
+            <p class="eyebrow reveal">Finishes</p>
+            <h2 class="display reveal" id="details-title">Considered in <em>every detail</em>.</h2>
+          </div>
+          <ol class="finishes" data-stagger>
+            <li class="finish reveal"><h3>Flooring</h3><p>High-quality ceramic and porcelain tiles with 4" tile skirting.</p></li>
+            <li class="finish reveal"><h3>Kitchen</h3><p>Eco board high-gloss 2K cupboards, a quartz top and a stainless sink.</p></li>
+            <li class="finish reveal"><h3>Doors &amp; windows</h3><p>Carbon crystal and WPC doors; Alumex or Swisstek aluminium windows.</p></li>
+            <li class="finish reveal"><h3>Electrical</h3><p>Kevilton Modular series switches and sockets; KDK ceiling fans.</p></li>
+            <li class="finish reveal"><h3>Fittings &amp; accessories</h3><p>High-quality locks and stainless steel electro-plated accessories.</p></li>
+            <li class="finish reveal"><h3>Bathroom</h3><p>Walls tiled to soffit, 2K waterproofing, imported WC and basin.</p></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= Layouts ======================= -->
+    <section class="section layouts" id="layouts" aria-labelledby="layouts-title">
+      <div class="wrap">
+        <div class="section__head">
+          <p class="eyebrow reveal">Layouts</p>
+          <h2 class="display reveal" id="layouts-title">Designed around the way <em>you live</em>.</h2>
+          <p class="lede reveal">Choose from 2, 3 and 4 bedroom apartments. Tap a plan to see it large.</p>
+        </div>
+        <div class="tabs" data-tabs>
+          <div class="tabs__list" role="tablist" aria-label="Apartment size">
+            <button class="tabs__tab" type="button" role="tab" id="tab-2br" aria-controls="panel-2br" aria-selected="true">2 bedroom</button>
+            <button class="tabs__tab" type="button" role="tab" id="tab-3br" aria-controls="panel-3br" aria-selected="false" tabindex="-1">3 bedroom</button>
+            <button class="tabs__tab" type="button" role="tab" id="tab-4br" aria-controls="panel-4br" aria-selected="false" tabindex="-1">4 bedroom</button>
+          </div>
+          <div class="tabs__panel" role="tabpanel" id="panel-2br" aria-labelledby="tab-2br" tabindex="0">
+            <h3 class="tabs__heading">2 bedroom apartments</h3>
+            <ul class="units">
+              <li class="unit" data-area="753.2">
+                <button class="unit__plan" type="button" data-plan="/assets/img/avora-brochure/plan-unit-a.webp" data-title="Unit A · 2 bedroom · Floors 1–7 · 753.2 sq.ft"><img src="/assets/img/avora-brochure/plan-unit-a.webp" alt="Floor plan of Unit A, 2 bedroom" width="1051" height="1100" loading="lazy"><span class="unit__zoom">View plan</span></button>
+                <div class="unit__body"><h4 class="unit__name">Unit A</h4><dl class="unit__meta"><div><dt>Floors</dt><dd>1–7</dd></div><div><dt>Floor area</dt><dd>753.2 sq.ft</dd></div></dl></div>
+              </li>
+              <li class="unit" data-area="780.1">
+                <button class="unit__plan" type="button" data-plan="/assets/img/avora-brochure/plan-unit-d.webp" data-title="Unit D · 2 bedroom · Floors 1–7 · 780.1 sq.ft"><img src="/assets/img/avora-brochure/plan-unit-d.webp" alt="Floor plan of Unit D, 2 bedroom" width="1051" height="1100" loading="lazy"><span class="unit__zoom">View plan</span></button>
+                <div class="unit__body"><h4 class="unit__name">Unit D</h4><dl class="unit__meta"><div><dt>Floors</dt><dd>1–7</dd></div><div><dt>Floor area</dt><dd>780.1 sq.ft</dd></div></dl></div>
+              </li>
+            </ul>
+          </div>
+          <div class="tabs__panel" role="tabpanel" id="panel-3br" aria-labelledby="tab-3br" tabindex="0">
+            <h3 class="tabs__heading">3 bedroom apartments</h3>
+            <ul class="units">
+              <li class="unit" data-area="1,530.0">
+                <button class="unit__plan" type="button" data-plan="/assets/img/avora-brochure/plan-unit-b-lower.webp" data-title="Unit B · 3 bedroom · Floors 1–4 · 1,530.0 sq.ft"><img src="/assets/img/avora-brochure/plan-unit-b-lower.webp" alt="Floor plan of Unit B on floors 1 to 4, 3 bedroom" width="1051" height="1100" loading="lazy"><span class="unit__zoom">View plan</span></button>
+                <div class="unit__body"><h4 class="unit__name">Unit B</h4><dl class="unit__meta"><div><dt>Floors</dt><dd>1–4</dd></div><div><dt>Floor area</dt><dd>1,530.0 sq.ft</dd></div></dl></div>
+              </li>
+              <li class="unit" data-area="1,530.0">
+                <button class="unit__plan" type="button" data-plan="/assets/img/avora-brochure/plan-unit-b-upper.webp" data-title="Unit B · 3 bedroom · Floors 5–7 · 1,530.0 sq.ft"><img src="/assets/img/avora-brochure/plan-unit-b-upper.webp" alt="Floor plan of Unit B on floors 5 to 7, 3 bedroom" width="1051" height="1100" loading="lazy"><span class="unit__zoom">View plan</span></button>
+                <div class="unit__body"><h4 class="unit__name">Unit B</h4><dl class="unit__meta"><div><dt>Floors</dt><dd>5–7</dd></div><div><dt>Floor area</dt><dd>1,530.0 sq.ft</dd></div></dl></div>
+              </li>
+              <li class="unit" data-area="1,100.0">
+                <button class="unit__plan" type="button" data-plan="/assets/img/avora-brochure/plan-unit-c.webp" data-title="Unit C · 3 bedroom · Floors 1–4 · 1,100.0 sq.ft"><img src="/assets/img/avora-brochure/plan-unit-c.webp" alt="Floor plan of Unit C, 3 bedroom" width="1051" height="1100" loading="lazy"><span class="unit__zoom">View plan</span></button>
+                <div class="unit__body"><h4 class="unit__name">Unit C</h4><dl class="unit__meta"><div><dt>Floors</dt><dd>1–4</dd></div><div><dt>Floor area</dt><dd>1,100.0 sq.ft</dd></div></dl></div>
+              </li>
+            </ul>
+          </div>
+          <div class="tabs__panel" role="tabpanel" id="panel-4br" aria-labelledby="tab-4br" tabindex="0">
+            <h3 class="tabs__heading">4 bedroom apartments</h3>
+            <ul class="units">
+              <li class="unit" data-area="2,152.0">
+                <button class="unit__plan" type="button" data-plan="/assets/img/avora-brochure/plan-unit-f.webp" data-title="Unit F · 4 bedroom · Floor 8 · 2,152.0 sq.ft"><img src="/assets/img/avora-brochure/plan-unit-f.webp" alt="Floor plan of Unit F, 4 bedroom" width="1051" height="1100" loading="lazy"><span class="unit__zoom">View plan</span></button>
+                <div class="unit__body"><h4 class="unit__name">Unit F</h4><dl class="unit__meta"><div><dt>Floor</dt><dd>8</dd></div><div><dt>Floor area</dt><dd>2,152.0 sq.ft</dd></div></dl></div>
+              </li>
+              <li class="unit" data-area="1,883.3">
+                <button class="unit__plan" type="button" data-plan="/assets/img/avora-brochure/plan-unit-e.webp" data-title="Unit E · 4 bedroom · Floor 8 · 1,883.3 sq.ft"><img src="/assets/img/avora-brochure/plan-unit-e.webp" alt="Floor plan of Unit E, 4 bedroom" width="1051" height="1100" loading="lazy"><span class="unit__zoom">View plan</span></button>
+                <div class="unit__body"><h4 class="unit__name">Unit E</h4><dl class="unit__meta"><div><dt>Floor</dt><dd>8</dd></div><div><dt>Floor area</dt><dd>1,883.3 sq.ft</dd></div></dl></div>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <p class="layouts__note">Layout is for visual representation only. Floor areas are in square feet, as printed in the AVORA brochure.</p>
+      </div>
+      <dialog class="plan-dialog" aria-labelledby="plan-dialog-title">
+        <div class="plan-dialog__inner">
+          <button class="plan-dialog__close" type="button" aria-label="Close plan"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
+          <img src="/assets/img/avora-brochure/plan-unit-a.webp" alt="" width="1051" height="1100">
+          <p class="plan-dialog__title" id="plan-dialog-title">Floor plan</p>
+          <p class="plan-dialog__note">Layout is for visual representation only.</p>
+        </div>
+      </dialog>
+    </section>
+
+    <!-- ======================= Location ======================= -->
+    <section class="section location on-dark" id="location" aria-labelledby="location-title">
+      <img class="location__bg" src="/assets/img/avora-brochure/night-aerial.webp" srcset="/assets/img/avora-brochure/night-aerial-800.webp 800w, /assets/img/avora-brochure/night-aerial.webp 1600w" sizes="100vw" alt="" width="1600" height="889" loading="lazy">
+      <div class="wrap">
+        <div class="location__head">
+          <div class="section__head">
+            <p class="eyebrow reveal">Location</p>
+            <h2 class="display reveal" id="location-title">Close to everything <em>that matters</em>.</h2>
+          </div>
+          <div class="location__growth reveal">
+            <h3>Connected to Growth.</h3>
+            <p>In Miriswatta, Gampaha — with convenient access to the expressway and key destinations. Hospitals, supermarkets and schools are all a short drive away.</p>
+            <a class="btn btn--sun" href="https://maps.app.goo.gl/sbn6VAPjmVdvaw788" target="_blank" rel="noopener noreferrer"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Open in Google Maps</a>
+          </div>
+        </div>
+        <div class="nearby" data-stagger>
+          <section class="nearby__group reveal" aria-labelledby="near-health">
+            <h3 id="near-health">Healthcare</h3>
+            <ul>
+              <li><span class="nearby__name">General Hospital</span><span class="nearby__dist">2.5 km</span></li>
+              <li><span class="nearby__name">Nawaloka Hospital</span><span class="nearby__dist">2.5 km</span></li>
+              <li><span class="nearby__name">Sethma Hospital</span><span class="nearby__dist">2.5 km</span></li>
+            </ul>
+          </section>
+          <section class="nearby__group reveal" aria-labelledby="near-shop">
+            <h3 id="near-shop">Shopping</h3>
+            <ul>
+              <li><span class="nearby__name">Spar</span><span class="nearby__dist">800 m</span></li>
+              <li><span class="nearby__name">Cargills</span><span class="nearby__dist">950 m</span></li>
+              <li><span class="nearby__name">Cargills Yakkala</span><span class="nearby__dist">1.5 km</span></li>
+              <li><span class="nearby__name">Keells Miriswatta</span><span class="nearby__dist">1.5 km</span></li>
+              <li><span class="nearby__name">Keells Yakkala</span><span class="nearby__dist">2.5 km</span></li>
+              <li><span class="nearby__name">Cargills Square</span><span class="nearby__dist">2.5 km</span></li>
+              <li><span class="nearby__name">Keells Gampaha</span><span class="nearby__dist">3.5 km</span></li>
+            </ul>
+          </section>
+          <section class="nearby__group reveal" aria-labelledby="near-edu">
+            <h3 id="near-edu">Education</h3>
+            <ul>
+              <li><span class="nearby__name">Sussex</span><span class="nearby__dist">350 m</span></li>
+              <li><span class="nearby__name">Bandaranayake College</span><span class="nearby__dist">1.9 km</span></li>
+              <li><span class="nearby__name">Holy Cross College</span><span class="nearby__dist">2.2 km</span></li>
+              <li><span class="nearby__name">Royal Institute</span><span class="nearby__dist">2.2 km</span></li>
+              <li><span class="nearby__name">Wycherley International School</span><span class="nearby__dist">2.5 km</span></li>
+              <li><span class="nearby__name">Lyceum International School</span><span class="nearby__dist">4.4 km</span></li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= Specification ======================= -->
+    <section class="section spec" id="specification" aria-labelledby="spec-title">
+      <div class="wrap spec__grid">
+        <div class="section__head spec__head">
+          <p class="eyebrow reveal">Specification</p>
+          <h2 class="display reveal" id="spec-title">Built <em>properly</em>, floor by floor.</h2>
+          <p class="lede reveal">What goes into every AVORA apartment, from the piles up.</p>
+        </div>
+        <div class="accordion">
+          <details open><summary>Substructure</summary><p>RCC pile foundation with RCC shear wall and RCC columns. Lanwa or GTB reinforcement; Tokyo Super, Insee or Ultra Tech cement.</p></details>
+          <details><summary>Walls</summary><p>8" brick, cement blocks and 8" concrete walls.</p></details>
+          <details><summary>Plaster</summary><p>Semi-rough external plaster and smooth internal plaster.</p></details>
+          <details><summary>Paint</summary><p>Internal: 2 coats of wall putty, 1 primer and 2 emulsion coats (Dulex or Nippon). External: 1 primer and 2 coats of weather shield and waterproof.</p></details>
+          <details><summary>Windows</summary><p>Alumex or Swisstek aluminium, 100 mm condor sections.</p></details>
+          <details><summary>Doors</summary><p>Carbon crystal and WPC doors.</p></details>
+          <details><summary>Locks</summary><p>High-quality locks throughout.</p></details>
+          <details><summary>Floors</summary><p>High-quality ceramic and porcelain tiles with 4" tile skirting.</p></details>
+          <details><summary>Bathrooms</summary><p>2 bathrooms plus a servant bathroom. Walls tiled to soffit with 2K waterproofing; CRFLEX plumbing; PVC by National, S-lon or Anton; imported WC and basin; stainless steel electro-plated accessories.</p></details>
+          <details><summary>Electrical</summary><p>Kevilton Modular series switches and sockets; ceiling fans in bedrooms and living (KDK, white); modern light fittings as specified by the architect.</p></details>
+          <details><summary>Staircase</summary><p>Reinforced concrete with tile finish and a steel or timber handrail.</p></details>
+          <details><summary>Balcony</summary><p>Steel handrail with tempered glass.</p></details>
+          <details><summary>Pantry</summary><p>Eco board high-gloss 2K cupboards, quartz top, stainless steel sink, wire basket, spice holder and cutlery tray.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= Enquire ======================= -->
+    <section class="section enquire" id="enquire" aria-labelledby="enquire-title">
+      <div class="wrap enquire__grid">
+        <div class="enquire__card on-dark reveal">
+          <p class="eyebrow">Register interest</p>
+          <h2 class="display" id="enquire-title">Come home to a <em>different pace</em>.</h2>
+          <p class="enquire__lede">Tell us what you are looking for and our AVORA team will get back to you. Or simply call — we are happy to talk you through the layouts.</p>
+          <div class="phones">
+            <a class="phone" href="tel:+94777323607"><span class="phone__icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg></span><span><small>Call</small>077 732 3607</span></a>
+            <a class="phone" href="tel:+94761323607"><span class="phone__icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg></span><span><small>Call</small>076 132 3607</span></a>
+            <a class="phone" href="mailto:avoraresidence@gmail.com"><span class="phone__icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg></span><span><small>Email</small>avoraresidence@gmail.com</span></a>
+          </div>
+          <p class="enquire__web"><a href="https://www.avoraresidence.lk" target="_blank" rel="noopener noreferrer">www.avoraresidence.lk <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+          <address>136/4, Gampaha Road, Miriswatta</address>
+        </div>
+        <form class="enquiry reveal" action="mailto:avoraresidence@gmail.com" method="post" enctype="text/plain" novalidate data-enquiry>
+          <h3 class="enquiry__title">Send an enquiry</h3>
+          <p class="enquiry__intro">Fields marked <span aria-hidden="true">*</span><span class="sr-only">with an asterisk</span> are required. Sending opens your email app with the message ready to go.</p>
+          <div class="field">
+            <label for="enq-name">Your name <span aria-hidden="true">*</span></label>
+            <input id="enq-name" name="name" type="text" autocomplete="name" required maxlength="80" aria-describedby="enq-name-error">
+            <p class="field__error" id="enq-name-error"></p>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="enq-phone">Phone <span aria-hidden="true">*</span></label>
+              <input id="enq-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="24" aria-describedby="enq-phone-hint enq-phone-error">
+              <p class="field__hint" id="enq-phone-hint">For example 077 123 4567</p>
+              <p class="field__error" id="enq-phone-error"></p>
+            </div>
+            <div class="field">
+              <label for="enq-email">Email</label>
+              <input id="enq-email" name="email" type="email" autocomplete="email" maxlength="120" aria-describedby="enq-email-error">
+              <p class="field__error" id="enq-email-error"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="enq-unit">I’m interested in</label>
+            <select id="enq-unit" name="unit">
+              <option value="">Not sure yet</option>
+              <option>2 bedroom</option>
+              <option>3 bedroom</option>
+              <option>4 bedroom</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="enq-message">Message</label>
+            <textarea id="enq-message" name="message" rows="4" maxlength="1500"></textarea>
+          </div>
+          <div class="enquiry__actions">
+            <button class="btn btn--sun" type="submit">Register interest <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></button>
+            <p class="enquiry__status" role="status" aria-live="polite"></p>
+          </div>
+          <p class="enquiry__fallback" hidden>If your email app did not open, <a class="enquiry__mailto">send the enquiry here</a> or call us.</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- ======================= Portfolio ======================= -->
+    <section class="section portfolio" id="portfolio" aria-labelledby="portfolio-title">
+      <div class="wrap">
+        <div class="section__head">
+          <p class="eyebrow reveal">Portfolio</p>
+          <h2 class="display reveal" id="portfolio-title">More from Sahan Group <em>properties</em>.</h2>
+          <p class="lede reveal">AVORA is our first residence. New Sahan Group developments will be listed here as they launch.</p>
+        </div>
+        <div class="portfolio__grid" data-portfolio="data/properties.json">
+          <p class="portfolio__fallback"><a href="#avora">AVORA Residences, Gampaha — back to the top</a></p>
         </div>
       </div>
     </section>
