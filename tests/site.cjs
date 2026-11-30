@@ -480,6 +480,8 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     const hl = await page.$eval('h1.dive__headline', (h) => { const b = h.querySelector('.dive__brand'), cs = getComputedStyle(b);
       return { same: cs.fontSize === getComputedStyle(h).fontSize, color: cs.color, rest: getComputedStyle(h).color, text: b.textContent.trim() }; });
     assert.equal(hl.text, 'Sahan Group'); assert.ok(hl.same, 'same size'); assert.notEqual(hl.color, hl.rest, 'highlighted');
+    // shown in full caps (owner request 1 Dec); the text stays mixed case so screen readers say it as words
+    assert.equal(await page.$eval('.dive__brand', (b) => getComputedStyle(b).textTransform), 'uppercase');
     assert.deepEqual(await page.$$eval('.dive__sectors li', (l) => l.map((x) => x.textContent.trim())), ['Real estate', 'Hospitality', 'F&B', 'Financial services', 'Logistics']);
     assert.equal(norm(await page.textContent('.dive__lede')), 'Five sectors, one group. A quarter-century of delivery behind every one.');
     assert.equal(await page.locator('.dive__label').count(), 0, 'no chapter label');

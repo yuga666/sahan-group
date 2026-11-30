@@ -89,7 +89,7 @@
   --focus: 520px;
   --spread: min(30vw, 470px);
   --w: min(60vw, 900px);
-  position: relative; margin-top: clamp(72px, 10vw, 140px); color: var(--on-dark);
+  position: relative; color: var(--on-dark); /* last section on the page (owner request 1 Dec) */
   background:
     radial-gradient(70% 60% at 50% 45%, rgba(203, 165, 116, .14), transparent 70%),
     radial-gradient(120% 90% at 50% 50%, var(--forest-2) 0%, var(--forest) 55%, #0a1714 100%);
