@@ -19,6 +19,11 @@ const NEARBY = {
     ['Wycherley International School', '2.5 km'], ['Lyceum International School', '4.4 km']]
 };
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
+/* AVORA's own address (brochure), not the group head office. */
+const AVORA_MAP = 'https://www.google.com/maps/search/?api=1&query=136%2F4%20Gampaha%20Road%2C%20Miriswatta%2C%20Sri%20Lanka';
+/* Statements that are not in docs/AVORA-FACTS.md and must not reappear. */
+const INVENTED = [/first residence/i, /parking below/i, /small community/i, /from the piles up/i, /fitness space with a view/i,
+  /short drive away/i, /Floors above/i, /Private apartments/i, /slender/i, /timber, stone and glass/i, /Sahan Homes/];
 
 module.exports = async function ({ BASE, read, test, newPage }) {
   const URL_ = BASE + 'properties.html';
@@ -72,6 +77,48 @@ module.exports = async function ({ BASE, read, test, newPage }) {
     assert.deepEqual(bad, []);
     for (const f of ['properties.html', 'assets/css/properties.css', 'assets/js/avora.js'])
       assert.ok(!/logos\/|logo-(dark|light)|logo-stacked|mark-(dark|light)/.test(read(f)), f + ' references a logo');
+    await page.close();
+  });
+
+  await test('Copy states only facts from AVORA-FACTS.md; fact labels are literal; enquiry address matches the map', async () => {
+    const page = await newPage({ viewport: { width: 1440, height: 900 } });
+    await load(page);
+    await page.locator('[data-portfolio] .pcard').first().waitFor();
+    const text = norm(await page.textContent('main'));
+    for (const re of INVENTED) assert.ok(!re.test(text), 'invented claim on the page: ' + re);
+    assert.deepEqual(await page.$$eval('.fact__label', (l) => l.map((x) => x.textContent.trim())), ['Floors', 'Apartments', 'Starting price', 'Completion']);
+    assert.match(text, /secure parking/i);
+    assert.match(norm(await page.textContent('#enquire address')), /136\/4, Gampaha Road, Miriswatta/);
+    assert.equal(await page.locator('#enquire a[href="' + AVORA_MAP + '"]').count(), 1, 'address links to its map');
+    const json = JSON.parse(read('data/properties.json')).properties.find((p) => p.id === 'avora-residences');
+    assert.equal(json.type, 'Residential development · Sahan Group');
+    for (const re of INVENTED) assert.ok(!re.test(JSON.stringify(json)), 'invented claim in properties.json: ' + re);
+    await page.close();
+  });
+
+  await test('walkState maths: z rises monotonically, opacity and fog stay in [0,1], index stays in 1..n', async () => {
+    const page = await newPage({ viewport: { width: 1440, height: 900 } });
+    await load(page);
+    const r = await page.evaluate(async () => {
+      const { walkState } = await import('/assets/js/avora.js?v=20261130');
+      const out = { mono: true, range: true, index: true, ends: [] };
+      for (const [n, gap, focus] of [[10, 1100, 520], [2, 760, 180], [5, 900, 0]]) {
+        let last = -Infinity;
+        for (let i = 0; i <= 200; i++) {
+          const s = walkState(i / 200, n, gap, focus);
+          if (s.z < last - 1e-9) out.mono = false;
+          last = s.z;
+          if (![...s.opacity, ...s.fog].every((v) => v >= 0 && v <= 1)) out.range = false;
+          if (s.index < 1 || s.index > n) out.index = false;
+        }
+        out.ends.push([walkState(0, n, gap, focus).z, walkState(1, n, gap, focus).z, (n - 1) * gap - focus, -focus]);
+        const a = walkState(-1, n, gap, focus), b = walkState(2, n, gap, focus);
+        if (a.z !== -focus || b.z !== (n - 1) * gap - focus) out.ends.push('clamp failed');
+      }
+      return out;
+    });
+    assert.ok(r.mono, 'z must never go back'); assert.ok(r.range, 'opacity/fog out of range'); assert.ok(r.index, 'index out of range');
+    for (const e of r.ends) { assert.ok(Array.isArray(e), String(e)); assert.ok(Math.abs(e[0] - e[3]) < 1e-6 && Math.abs(e[1] - e[2]) < 1e-6, String(e)); }
     await page.close();
   });
 
@@ -146,6 +193,8 @@ module.exports = async function ({ BASE, read, test, newPage }) {
   await test('Counters count up to their final values when scrolled into view', async () => {
     const page = await newPage({ viewport: { width: 1440, height: 900 } });
     await load(page);
+    const before = await page.$$eval('[data-count]', (c) => c.map((x) => x.textContent.trim()));
+    assert.ok(before.includes('2029'), 'the year is never counted (would read like another date): ' + before);
     await page.locator('[data-count]').first().scrollIntoViewIfNeeded();
     await page.waitForFunction(() => [...document.querySelectorAll('[data-count]')].every((c) => c.textContent.trim() === c.dataset.count), null, { timeout: 5000 });
     await page.close();
@@ -156,6 +205,8 @@ module.exports = async function ({ BASE, read, test, newPage }) {
       const page = await newPage({ viewport: { width: w, height: 800 }, isMobile: true, hasTouch: true });
       await load(page);
       await page.waitForSelector('.walk.is-3d');
+      await scrollWalk(page, 0);
+      await page.waitForFunction(() => [...document.querySelectorAll('.walk__item img')].filter((i) => i.currentSrc).length >= 5);
       const srcs = await page.$$eval('.walk__item img', (is) => is.map((i) => i.currentSrc));
       assert.ok(srcs.filter((s) => /-800\.webp/.test(s)).length >= 5, 'small screens use the -800 photos: ' + srcs.join(' '));
       for (const f of [0, 0.3, 0.7, 1]) {
@@ -232,7 +283,9 @@ module.exports = async function ({ BASE, read, test, newPage }) {
     assert.deepEqual(groups.map((g) => g.title), Object.keys(NEARBY));
     for (const g of groups) assert.deepEqual(g.items, NEARBY[g.title], g.title);
     assert.match(norm(await page.textContent('#location')), /Connected to Growth/);
-    const map = page.locator('#location a[href="https://maps.app.goo.gl/sbn6VAPjmVdvaw788"]');
+    assert.match(norm(await page.textContent('#location')), /from 350 m to 4\.4 km/);
+    assert.equal(await page.locator('a[href*="maps.app.goo.gl/sbn6VAPjmVdvaw788"]').count(), 1, 'the HQ map link appears only in the footer');
+    const map = page.locator('#location a[href="' + AVORA_MAP + '"]');
     assert.equal(await map.count(), 1);
     assert.equal(await map.getAttribute('target'), '_blank');
     assert.equal(await map.getAttribute('rel'), 'noopener noreferrer');

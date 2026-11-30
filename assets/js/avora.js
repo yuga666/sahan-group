@@ -34,7 +34,7 @@ export function walkState(p, n, gap, focus = 0) {
 
 function initWalk() {
   const section = document.querySelector('.walk');
-  if (!section || !motionOK() || !CSS.supports('transform-style', 'preserve-3d')) return;
+  if (!section || !CSS.supports('transform-style', 'preserve-3d')) return;
   const world = section.querySelector('.walk__world');
   const items = [...section.querySelectorAll('.walk__item')];
   const progress = section.querySelector('.walk__progress');
@@ -44,10 +44,12 @@ function initWalk() {
   const n = items.length;
   if (!world || n < 2) return;
 
-  section.classList.add('is-3d');
   let gap = 1100;
   let focus = 500;
   let ticking = false;
+  let on = false;
+  // Last values written, so a frame only touches what changed.
+  let last = { p: -1, index: -1, intro: -1, items: [] };
   const pad = (v) => String(v).padStart(2, '0');
 
   const measure = () => {
@@ -57,44 +59,68 @@ function initWalk() {
   };
   const update = () => {
     ticking = false;
+    if (!on) return;
     const box = section.getBoundingClientRect();
     const run = Math.max(1, section.offsetHeight - window.innerHeight);
-    const p = clamp(-box.top / run);
+    const p = Math.round(clamp(-box.top / run) * 10000) / 10000;
+    if (p === last.p) return;
+    last.p = p;
     const s = walkState(p, n, gap, focus);
     world.style.transform = `translate3d(0, 0, ${s.z.toFixed(1)}px)`;
     items.forEach((it, i) => {
-      const o = s.opacity[i];
-      it.style.opacity = o.toFixed(3);
-      it.style.visibility = o < 0.005 ? 'hidden' : 'visible';
-      it.style.setProperty('--fog', s.fog[i].toFixed(3));
+      const o = s.opacity[i].toFixed(3);
+      const fog = s.fog[i].toFixed(3);
+      const prev = last.items[i] || {};
+      if (prev.o !== o) {
+        it.style.opacity = o;
+        it.style.visibility = +o < 0.005 ? 'hidden' : 'visible';
+      }
+      if (prev.fog !== fog) it.style.setProperty('--fog', fog);
+      last.items[i] = { o, fog };
     });
     progress.setAttribute('data-progress', p.toFixed(3));
-    count.textContent = `${pad(s.index)} / ${pad(n)}`;
+    if (s.index !== last.index) { count.textContent = `${pad(s.index)} / ${pad(n)}`; last.index = s.index; }
     fill.style.transform = `scaleX(${p.toFixed(4)})`;
-    if (intro) intro.style.opacity = clamp(1 - p * 14).toFixed(3);
+    const io = clamp(1 - p * 14).toFixed(3);
+    if (intro && io !== last.intro) { intro.style.opacity = io; last.intro = io; }
   };
   const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
-  measure();
-  update();
-  window.addEventListener('scroll', request, { passive: true });
-  window.addEventListener('resize', () => { measure(); request(); });
-  // If the visitor switches reduced motion on mid-visit, fall back to the stacked gallery.
-  window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (m) => {
-    if (!m.matches) return;
+  const onResize = () => { measure(); last.p = -1; request(); };
+
+  const enable = () => {
+    if (on) return;
+    on = true;
+    section.classList.add('is-3d');
+    last = { p: -1, index: -1, intro: -1, items: [] };
+    measure();
+    update();
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', onResize);
+  };
+  const disable = () => {
+    if (!on) return;
+    on = false;
     window.removeEventListener('scroll', request);
+    window.removeEventListener('resize', onResize);
     section.classList.remove('is-3d');
     world.style.transform = '';
     items.forEach((it) => { it.style.opacity = ''; it.style.visibility = ''; it.style.removeProperty('--fog'); });
-  });
+    if (intro) intro.style.opacity = '';
+  };
+  // Follow the visitor's motion setting, including changes mid-visit.
+  const mq = window.matchMedia('(prefers-reduced-motion: no-preference)');
+  mq.addEventListener('change', () => (mq.matches ? enable() : disable()));
+  if (mq.matches) enable();
 }
 
 /* ---------- counters ---------- */
 function initCounters() {
-  const els = [...document.querySelectorAll('[data-count]')];
+  // Years are shown as they are: counting up to 2029 would flash other dates.
+  const els = [...document.querySelectorAll('[data-count]')].filter((el) => parseInt(el.dataset.count, 10) < 1000);
   if (!els.length || !motionOK() || !('IntersectionObserver' in window)) return;
   const run = (el) => {
     const end = parseInt(el.dataset.count, 10);
-    const start = end > 1000 ? end - 30 : 0;
+    const start = 0;
     const t0 = performance.now();
     const dur = 1600;
     const step = (now) => {
@@ -109,8 +135,7 @@ function initCounters() {
     for (const e of entries) if (e.isIntersecting) { io.unobserve(e.target); run(e.target); }
   }, { threshold: 0.6 });
   els.forEach((el) => {
-    const end = parseInt(el.dataset.count, 10);
-    el.textContent = String(end > 1000 ? end - 30 : 0);
+    el.textContent = '0';
     io.observe(el);
   });
 }
