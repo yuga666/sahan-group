@@ -4,6 +4,8 @@
 import assert from 'node:assert/strict';
 import * as M from '../assets/js/dive-math.js';
 import { PICTURES, CHAPTERS } from '../assets/js/dive-data.js';
+let SH = {};
+try { SH = await import('../assets/js/dive-shader.js'); } catch (e) { /* the shader test reports it */ }
 
 let passed = 0, failed = 0;
 function test(name, fn) {
@@ -239,6 +241,117 @@ test('fadeAlpha: a better version fades in over 0.45 s', () => {
   assert.equal(M.fadeAlpha(0), 0);
   near(M.fadeAlpha(0.225), 0.5);
   assert.equal(M.fadeAlpha(1), 1);
+});
+
+/* ---------- fix round 1 ---------- */
+test('refresh estimate: median of recent frame deltas, ignoring upload frames and hitches; unknown -> one strip', () => {
+  assert.equal(M.refreshMs([]), null);
+  let d = [];
+  for (let i = 0; i < 4; i++) d = M.pushFrameDelta(d, 8.33, false);
+  assert.equal(M.refreshMs(d), null, 'too few samples');
+  assert.equal(M.stripRows(4096, M.refreshMs(d)), 128, 'unknown refresh: one strip');
+  assert.equal(M.stripRows(2048, null), 256);
+  // 120 Hz with heavy upload frames mixed in: those are skipped, so it never thinks it is 60 Hz
+  for (let i = 0; i < 40; i++) d = M.pushFrameDelta(d, i % 2 ? 8.33 : 19, i % 2 === 0);
+  near(M.refreshMs(d), 8.33, 1e-9);
+  assert.equal(M.stripRows(4096, M.refreshMs(d)), 128);
+  assert.ok(d.length <= M.FRAME_SAMPLES);
+  // even unflagged occasional long frames do not move the median
+  let e = [];
+  for (let i = 0; i < 30; i++) e = M.pushFrameDelta(e, i % 4 === 0 ? 25 : 8.33, false);
+  near(M.refreshMs(e), 8.33, 1e-9);
+  // 60 Hz -> two strips per frame
+  let s = [];
+  for (let i = 0; i < 30; i++) s = M.pushFrameDelta(s, 16.7, false);
+  assert.equal(M.stripRows(4096, M.refreshMs(s)), 256);
+  // tab hitches are ignored
+  assert.equal(M.pushFrameDelta([], 500, false).length, 0);
+});
+
+test('loader outcome: tolerates up to 3 missing pictures; fallback only if the loader cannot complete', () => {
+  assert.equal(M.loaderOutcome(30, 0), 'loading');
+  assert.equal(M.loaderOutcome(33, 0), 'ready');
+  assert.equal(M.loaderOutcome(31, 2), 'ready');
+  assert.equal(M.loaderOutcome(30, 3), 'ready');
+  assert.equal(M.loaderOutcome(20, 4), 'fallback', 'more than three lost: give up at once');
+  assert.deepEqual(M.RETRY_DELAYS, [500, 1500, 3000]);
+  assert.ok(M.RETRY_DELAYS.reduce((a, b) => a + b) < 6000, 'retries finish inside the 6 s loader budget');
+});
+
+test('ancestorFor: a missing picture is drawn from the middle of the nearest earlier one', () => {
+  const has = (i) => i !== 5 && i !== 6;
+  assert.deepEqual(M.ancestorFor(4, has), { index: 4, steps: 0 });
+  assert.deepEqual(M.ancestorFor(5, has), { index: 4, steps: 1 });
+  assert.deepEqual(M.ancestorFor(6, has), { index: 4, steps: 2 });
+  assert.deepEqual(M.ancestorFor(0, (i) => i === 31), { index: 31, steps: 2 }, 'wraps');
+  assert.equal(M.ancestorFor(0, () => false), null);
+});
+
+const emptyPics = () => PICTURES.map(() => ({ sizes: [512], loading1024: false, failed1024: 0, sharpJob: null, sharpFailed: 0 }));
+test('planLoads: 1024 one at a time, nearest first in the direction of travel', () => {
+  const pics = emptyPics();
+  let p = M.planLoads({ k: 4, dir: 1, v: 0.085, sharp: 1024, pics, sharpInFlight: 0 });
+  assert.equal(p.start1024, 4);
+  pics[4].sizes.push(1024);
+  assert.equal(M.planLoads({ k: 4, dir: 1, v: 0.085, sharp: 1024, pics, sharpInFlight: 0 }).start1024, 5);
+  pics[5].loading1024 = true;
+  assert.equal(M.planLoads({ k: 4, dir: 1, v: 0.085, sharp: 1024, pics, sharpInFlight: 0 }).start1024, null, 'one at a time');
+  pics[5].loading1024 = false; pics[5].failed1024 = 2;
+  assert.equal(M.planLoads({ k: 4, dir: 1, v: 0.085, sharp: 1024, pics, sharpInFlight: 0 }).start1024, 3, 'gives up on a twice-failed one');
+  // backing out: behind is now ahead
+  const q = emptyPics(); q[4].sizes.push(1024);
+  assert.equal(M.planLoads({ k: 4, dir: -1, v: -1, sharp: 1024, pics: q, sharpInFlight: 0 }).start1024, 3);
+});
+
+test('planLoads: 1024 dropped beyond 13; sharp released beyond 3 (6 for 2048) even when sharp size is now 1024', () => {
+  const pics = emptyPics();
+  pics[18].sizes.push(1024); pics[17].sizes.push(1024);
+  pics[8].sizes.push(4096); pics[7].sizes.push(4096); pics[11].sizes.push(2048); pics[10].sizes.push(2048);
+  const p = M.planLoads({ k: 4, dir: 1, v: 0, sharp: 1024, pics, sharpInFlight: 0 });
+  assert.deepEqual(p.drop.map(String).sort(), [[18, 1024], [8, 4096], [11, 2048]].map(String).sort());
+  assert.deepEqual(p.startSharp, [], 'no sharp downloads at sharp size 1024');
+});
+
+test('planLoads: sharp set, at most 3 downloads, speed gate, abort > 4 behind', () => {
+  const pics = emptyPics();
+  let p = M.planLoads({ k: 4, dir: 1, v: 0.085, sharp: 4096, pics, sharpInFlight: 0 });
+  assert.deepEqual(p.startSharp, [[4, 4096], [5, 4096], [6, 4096]]);
+  p = M.planLoads({ k: 4, dir: 1, v: 0.085, sharp: 4096, pics, sharpInFlight: 2 });
+  assert.deepEqual(p.startSharp, [[4, 4096]]);
+  assert.deepEqual(M.planLoads({ k: 4, dir: 1, v: 1.5, sharp: 4096, pics, sharpInFlight: 0 }).startSharp, [], 'too fast');
+  assert.deepEqual(M.planLoads({ k: 4, dir: 1, v: -1.41, sharp: 2048, pics, sharpInFlight: 0 }).startSharp, [], 'too fast backwards');
+  // already sharp / in flight / failed twice are skipped
+  pics[4].sizes.push(4096); pics[5].sharpJob = { size: 4096, downloading: true }; pics[6].sharpFailed = 2;
+  p = M.planLoads({ k: 4, dir: 1, v: 0, sharp: 4096, pics, sharpInFlight: 1 });
+  assert.deepEqual(p.startSharp, [[7, 4096], [3, 4096]]);
+  // jobs: > 4 behind are aborted, > 3 away released
+  const q = emptyPics();
+  q[32].sharpJob = { size: 4096, downloading: true }; // 5 behind
+  q[8].sharpJob = { size: 4096, downloading: false };  // 4 ahead, beyond keep
+  q[9].sharpJob = { size: 2048, downloading: true };   // 5 ahead, kept for 2048
+  q[0].sharpJob = { size: 2048, downloading: true };   // 4 behind: kept
+  p = M.planLoads({ k: 4, dir: 1, v: 0, sharp: 4096, pics: q, sharpInFlight: 3 });
+  assert.deepEqual(p.cancel.sort((a, b) => a - b), [8, 32]);
+  assert.equal(p.startSharp.length, 1, 'cancelling a download frees a slot');
+});
+
+test('shader numbers come from dive-math (single source)', () => {
+  assert.equal(M.glsl(1), '1.0');
+  assert.equal(M.glsl(0.7), '0.7');
+  assert.equal(M.glsl(-0.5), '-0.5');
+  assert.equal(M.SHARPEN_FROM, 0.7); assert.equal(M.SHARPEN_MAX, 1.4); assert.equal(M.LOD_BIAS, -0.5);
+  near(M.lodFor(1024, 256), Math.log2(4) + M.LOD_BIAS);
+});
+
+test('fragment shader is built from the dive-math constants', () => {
+  const F = SH.FRAG || '';
+  assert.ok(F.startsWith('#version 300 es'), 'dive-shader.js exports FRAG');
+  const g = M.glsl;
+  assert.ok(F.includes(`log2(texPx / side) + (${g(M.LOD_BIAS)})`), 'lod bias');
+  assert.ok(F.includes(`(side / texPx - ${g(M.SHARPEN_FROM)}) * ${g(M.SHARPEN_GAIN)}, 0.0, ${g(M.SHARPEN_MAX)}`), 'firming ramp');
+  assert.ok(F.includes(`(${g(M.WATER_AMP_PX)} / side)`), 'water amplitude');
+  assert.ok(F.includes(`smoothstep(0.0, ${g(M.EDGE)}, inner)`), 'water dies away over the soft edge');
+  assert.ok(SH.VERT && SH.VERT.startsWith('#version 300 es'));
 });
 
 console.log(`\n${passed} passed, ${failed} failed (dive-math)\n`);

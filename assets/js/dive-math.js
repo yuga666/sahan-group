@@ -23,6 +23,15 @@ export const SHARP_MAX_SPEED = 1.4;  // no sharp downloads start above this spee
 export const MAX_SHARP_DOWNLOADS = 3;
 export const LINE_PX = 40;           // deltaMode 1 (lines) -> px
 export const MAX_PIXELS = 9.5e6;     // canvas pixel budget
+export const LOD_BIAS = -0.5;        // mip level bias
+export const SHARPEN_FROM = 0.7;     // firming starts when one texel covers 0.7 screen px …
+export const SHARPEN_GAIN = 1.4;     // … rises by 1.4 per extra px per texel (our choice; spec fixes start + max)
+export const SHARPEN_MAX = 1.4;      // … up to this strength
+export const WATER_AMP_PX = 0.6;     // water displacement, screen px (a fraction of a pixel)
+export const FRAME_SAMPLES = 32;     // frame deltas kept for the refresh estimate
+export const MAX_MISSING = 3;        // 512 px pictures that may fail before the static fallback stays
+export const RETRY_DELAYS = [500, 1500, 3000]; // ms before each retry of a 512 px picture
+export const POOL_4096 = 5;          // 4096 textures created while the loader is up (and kept at most)
 
 export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 
@@ -139,21 +148,44 @@ export function sharpSize(canvasDeviceW, isPhone) {
 
 /** Mip level for a texture of texSize px drawn sidePx device px wide (bias -0.5). */
 export function lodFor(texSize, sidePx) {
-  return Math.max(0, Math.log2(texSize / Math.max(1, sidePx)) - 0.5);
+  return Math.max(0, Math.log2(texSize / Math.max(1, sidePx)) + LOD_BIAS);
 }
 
 /** Firming strength for a picture drawn larger than its file: 0 at 0.7 screen px per texel, max 1.4. */
 export function sharpenStrength(pxPerTexel) {
-  return clamp((pxPerTexel - 0.7) * 1.4, 0, 1.4);
+  return clamp((pxPerTexel - SHARPEN_FROM) * SHARPEN_GAIN, 0, SHARPEN_MAX);
+}
+
+/** A number as a GLSL float literal, so the shader is built from these constants. */
+export function glsl(x) {
+  const s = String(x);
+  return /[.eE]/.test(s) ? s : s + '.0';
 }
 
 export const fadeAlpha = (age) => clamp(age / FADE_IN, 0, 1);
 
-/** Rows uploaded per frame: 128 for 4096, 256 for 2048, two strips per frame on 60 Hz. */
-export function stripRows(size, frameMs) {
+/* ---------- refresh interval: median of recent frame deltas ---------- */
+/** Adds a frame delta to the rolling window. Frames right after an upload (skip) and hitches are left out,
+    so upload work can never make a 120 Hz screen look like 60 Hz. */
+export function pushFrameDelta(list, ms, skip) {
+  if (skip || !(ms > 0) || ms > 100) return list;
+  const out = list.length >= FRAME_SAMPLES ? list.slice(1) : list.slice();
+  out.push(ms);
+  return out;
+}
+/** Median frame interval in ms, or null while there are too few samples. */
+export function refreshMs(list) {
+  if (!list || list.length < 6) return null;
+  const s = list.slice().sort((a, b) => a - b);
+  return s[s.length >> 1];
+}
+
+/** Rows uploaded per frame: 128 for 4096, 256 for 2048, two strips per frame on 60 Hz.
+    refresh = null (not known yet) uploads one strip. */
+export function stripRows(size, refresh) {
   const base = size >= 4096 ? 128 : size >= 2048 ? 256 : 0;
   if (!base) return size;
-  return frameMs > 12 ? base * 2 : base;
+  return refresh != null && refresh > 12 ? base * 2 : base;
 }
 
 /* ---------- which versions to keep ---------- */
@@ -175,3 +207,53 @@ export const keepSharp = (i, k, size) => Math.abs(ringDelta(i, k)) <= (size === 
 /** A sharp download more than four pictures behind is let go. */
 export const abortSharp = (i, k, dir) => ringDelta(i, k) * (dir < 0 ? -1 : 1) < -4;
 export const mayStartSharp = (v) => Math.abs(v) <= SHARP_MAX_SPEED;
+
+/* ---------- loading outcome and missing pictures ---------- */
+/** loaded / failed counts of the 512 px pictures -> loader state. */
+export function loaderOutcome(loaded, failed, n = N, maxMissing = MAX_MISSING) {
+  if (failed > maxMissing) return 'fallback';
+  if (loaded + failed < n) return 'loading';
+  return 'ready';
+}
+/** Picture i if it is there, else the nearest earlier picture (whose middle holds i at 1/2^steps). */
+export function ancestorFor(i, has, maxSteps = 3) {
+  for (let a = 0; a <= maxSteps; a++) {
+    const j = wrapIndex(i - a);
+    if (has(j)) return { index: j, steps: a };
+  }
+  return null;
+}
+
+/* ---------- the loading plan (what to fetch, keep and let go) ---------- */
+/**
+ * pics[i] = { sizes: ready texture sizes, loading1024, failed1024, sharpJob: null | { size, downloading }, sharpFailed }
+ * Returns { drop: [[i, size]], cancel: [i], start1024: i | null, startSharp: [[i, size]] }.
+ */
+export function planLoads({ k, dir, v, sharp, pics, sharpInFlight }) {
+  const drop = [], cancel = [], startSharp = [];
+  for (let i = 0; i < pics.length; i++) {
+    const p = pics[i];
+    for (const size of p.sizes) {
+      if (size === 1024 && !keep1024(i, k)) drop.push([i, size]);
+      else if (size >= 2048 && !keepSharp(i, k, size)) drop.push([i, size]);
+    }
+    const job = p.sharpJob;
+    if (job && (abortSharp(i, k, dir) || !keepSharp(i, k, job.size))) cancel.push(i);
+  }
+  let start1024 = null;
+  if (!pics.some((p) => p.loading1024)) {
+    const i = wanted1024(k, dir).find((j) => !pics[j].loading1024 && pics[j].failed1024 < 2 && !pics[j].sizes.some((s) => s >= 1024));
+    if (i !== undefined) start1024 = i;
+  }
+  if (sharp > 1024 && mayStartSharp(v)) {
+    let inFlight = sharpInFlight - cancel.filter((i) => pics[i].sharpJob.downloading).length;
+    for (const i of wantedSharp(k, dir)) {
+      if (inFlight >= MAX_SHARP_DOWNLOADS) break;
+      const p = pics[i];
+      if ((p.sharpJob && !cancel.includes(i)) || p.sizes.some((s) => s >= sharp) || p.sharpFailed >= 2) continue;
+      startSharp.push([i, sharp]);
+      inFlight++;
+    }
+  }
+  return { drop, cancel, start1024, startSharp };
+}

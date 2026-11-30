@@ -528,6 +528,46 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     await page.close();
   });
 
+  await test('Chapter change: past picture #18 the headline slides to "02 · The Hills / Rooted in the Land" ~0.8 s later', async () => {
+    const page = await newPage({ viewport: { width: 1440, height: 900 } });
+    await load(page, 'index.html');
+    await diveReady(page);
+    // record when data-t first shows the crossing (round(T) = 17 -> PICTURES[17], spec #18) and when the label changes
+    await page.evaluate(() => {
+      const d = document.querySelector('.dive'), label = d.querySelector('.dive__label-text');
+      window.__chapterLog = {};
+      new MutationObserver(() => { if (!window.__chapterLog.cross && parseFloat(d.dataset.t) >= 16.5) window.__chapterLog.cross = performance.now(); })
+        .observe(d, { attributes: true, attributeFilter: ['data-t'] });
+      new MutationObserver(() => { if (!window.__chapterLog.label) window.__chapterLog.label = performance.now(); })
+        .observe(label, { childList: true, characterData: true, subtree: true });
+    });
+    // synthetic wheel events push the dive without scrolling the page
+    while ((await diveT(page)) < 15.6) {
+      await page.evaluate(() => { for (let i = 0; i < 3; i++) window.dispatchEvent(new WheelEvent('wheel', { deltaY: 240 })); });
+      await page.waitForTimeout(120);
+    }
+    assert.equal(norm(await page.textContent('.dive__label')), '01 · The City', 'not before the crossing');
+    await page.waitForFunction(() => window.__chapterLog.cross && window.__chapterLog.label, null, { timeout: 8000 });
+    await page.waitForTimeout(1200);
+    assert.equal(norm(await page.textContent('.dive__label')), '02 · The Hills');
+    assert.equal(norm(await page.textContent('.dive__headline')), 'Rooted in the Land');
+    const log = await page.evaluate(() => window.__chapterLog);
+    const lag = log.label - log.cross;
+    // the text swaps 820 ms after the chapter changes; data-t is written every 250 ms, so allow for that
+    assert.ok(lag > 450 && lag < 1500, 'label swapped ' + Math.round(lag) + ' ms after data-t crossed');
+    assert.deepEqual(page.errors, []);
+    await page.close();
+  });
+
+  await test('A few pictures failing: the dive still runs (missing ones drawn from the picture before)', async () => {
+    const page = await newPage({ viewport: { width: 1440, height: 900 }, failImages: [6, 20] });
+    await load(page, 'index.html');
+    await diveReady(page);
+    const [r, g, b] = await pixel(page, 720, 450);
+    assert.ok(Math.abs(r - 13) + Math.abs(g - 20) + Math.abs(b - 32) > 30, 'centre is drawn: ' + [r, g, b]);
+    await page.close();
+  });
+
   await test('Pictures failing: static fallback and the loader is gone within 6 s', async () => {
     const page = await newPage({ viewport: { width: 1440, height: 900 }, failImages: true });
     const t0 = Date.now();

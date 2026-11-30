@@ -148,9 +148,10 @@
 .dive__cards { --intro: 1.45s; }
 .dive__ruler { --intro: 1.6s; }
 .dive__hint { --intro: 1.6s; }
+body:has(.dive) { --rise: cubic-bezier(.16, 1, .3, 1); } /* the header sits outside .dive */
 body:has(.dive) .site-header {
   transition: background-color .4s var(--ease), border-color .4s, box-shadow .4s, padding .45s var(--ease), height .45s var(--ease),
-              opacity 1s var(--rise, ease) 1.15s, translate 1s var(--rise, ease) 1.15s;
+              opacity 1s var(--rise) 1.15s, translate 1s var(--rise) 1.15s;
 }
 @media (scripting: enabled) {
   .dive__loader { display: flex; }

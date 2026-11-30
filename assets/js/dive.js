@@ -11,97 +11,8 @@
    ========================================================================== */
 import { PICTURES, CHAPTERS, pictureUrl } from './dive-data.js?v=20261130';
 import * as M from './dive-math.js?v=20261130';
+import { VERT, FRAG } from './dive-shader.js?v=20261130';
 
-/* ---------- shaders (single pass: each pixel from the one picture that shows there) ---------- */
-const VERT = `#version 300 es
-void main() {
-  vec2 p = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0);
-  gl_Position = vec4(p, 0.0, 1.0);
-}`;
-
-const FRAG = `#version 300 es
-precision highp float;
-uniform sampler2D uA0, uB0, uA1, uB1, uA2, uB2;
-uniform vec4 uSize0, uSize1, uSize2;     // xy: size of A (shown), zw: size of B (fading in)
-uniform vec3 uMix;                       // how far B has faded in, per layer
-uniform vec4 uWater0, uWater1, uWater2;  // top, half width, widen, on
-uniform vec2 uRes;
-uniform float uCover, uF, uEdge1, uEdge, uTime, uWaterOn;
-out vec4 outColor;
-
-float edgeDist(vec2 p) { vec2 q = min(p, 1.0 - p); return min(q.x, q.y); }
-float layerAlpha(vec2 p, float w) {
-  float e = edgeDist(p);
-  if (e <= 0.0) return 0.0;
-  if (w <= 0.0) return 1.0;
-  return smoothstep(0.0, w, e);
-}
-/* Trilinear tap at the mip level for the on-screen size (bias -0.5); a picture drawn larger than its file is
-   firmed up: pushed away from the average of its four neighbours, never past the lightest/darkest of them. */
-vec3 tap(sampler2D t, vec2 size, vec2 uv, float side) {
-  float texPx = max(size.x, size.y);
-  float lod = max(0.0, log2(texPx / side) - 0.5);
-  vec3 c = textureLod(t, uv, lod).rgb;
-  float s = clamp((side / texPx - 0.7) * 1.4, 0.0, 1.4);
-  if (s > 0.0) {
-    vec2 o = 1.0 / size;
-    vec3 n1 = textureLod(t, uv + vec2(o.x, 0.0), 0.0).rgb;
-    vec3 n2 = textureLod(t, uv - vec2(o.x, 0.0), 0.0).rgb;
-    vec3 n3 = textureLod(t, uv + vec2(0.0, o.y), 0.0).rgb;
-    vec3 n4 = textureLod(t, uv - vec2(0.0, o.y), 0.0).rgb;
-    vec3 lo = min(min(min(n1, n2), min(n3, n4)), c);
-    vec3 hi = max(max(max(n1, n2), max(n3, n4)), c);
-    c = clamp(c + s * (c - 0.25 * (n1 + n2 + n3 + n4)), lo, hi);
-  }
-  return c;
-}
-/* Still water breathes: inside the picture's own ring (outside the next picture), a fraction of a pixel. */
-vec2 water(vec2 p, vec4 w, float side, out float glint) {
-  glint = 0.0;
-  if (w.w * uWaterOn <= 0.0 || p.y < w.x) return p;
-  float inner = max(abs(p.x - 0.5), abs(p.y - 0.5)) - 0.25;
-  float ring = smoothstep(0.0, 0.03, inner) * smoothstep(0.0, 0.03, edgeDist(p));
-  if (ring <= 0.0) return p;
-  float t = clamp((p.y - w.x) / max(0.001, 1.0 - w.x), 0.0, 1.0);
-  float hw = w.y + w.z * t;
-  float m = ring * smoothstep(w.x, w.x + 0.012, p.y) * (1.0 - smoothstep(hw - 0.02, hw, abs(p.x - 0.5)));
-  if (m <= 0.0) return p;
-  float ph = p.y * 560.0 + sin(p.x * 9.0 + uTime * 0.35) * 1.6 - uTime * 1.1;
-  glint = 0.035 * m * pow(max(sin(ph * 0.5 + p.x * 37.0 - uTime * 0.4), 0.0), 18.0);
-  return vec2(p.x, p.y + sin(ph) * (0.6 / side) * m);
-}
-vec3 layer(sampler2D a, sampler2D b, vec4 size, float mixB, vec4 w, vec2 p, float side) {
-  float g;
-  vec2 q = water(p, w, side, g);
-  vec3 c;
-  if (mixB >= 1.0) c = tap(b, size.zw, q, side);
-  else {
-    c = tap(a, size.xy, q, side);
-    if (mixB > 0.0) c = mix(c, tap(b, size.zw, q, side), mixB);
-  }
-  return c + g;
-}
-void main() {
-  vec2 d = vec2(gl_FragCoord.x - 0.5 * uRes.x, 0.5 * uRes.y - gl_FragCoord.y);
-  float s0 = uCover * exp2(uF);
-  vec2 p0 = d / s0 + 0.5;
-  vec2 p1 = d / (s0 * 0.5) + 0.5;
-  vec2 p2 = d / (s0 * 0.25) + 0.5;
-  float a2 = layerAlpha(p2, uEdge);
-  float a1 = layerAlpha(p1, uEdge1);
-  vec3 col;
-  if (a2 >= 1.0) col = layer(uA2, uB2, uSize2, uMix.z, uWater2, p2, s0 * 0.25);
-  else {
-    vec3 under;
-    if (a1 >= 1.0) under = layer(uA1, uB1, uSize1, uMix.y, uWater1, p1, s0 * 0.5);
-    else {
-      under = layer(uA0, uB0, uSize0, uMix.x, uWater0, p0, s0);
-      if (a1 > 0.0) under = mix(under, layer(uA1, uB1, uSize1, uMix.y, uWater1, p1, s0 * 0.5), a1);
-    }
-    col = a2 > 0.0 ? mix(under, layer(uA2, uB2, uSize2, uMix.z, uWater2, p2, s0 * 0.25), a2) : under;
-  }
-  outColor = vec4(col, 1.0);
-}`;
 
 function init(root) {
   const $ = (s) => root.querySelector(s);
@@ -124,14 +35,15 @@ function init(root) {
   let inView = true;
   let live = false;            // all 512 px pictures are on the GPU: the dive runs
   let failed = false;          // pictures failed for good: static fallback stays
-  let raf = 0, last = 0, frameMs = 16.7, lastT = 0, lastSched = 0;
+  let raf = 0, last = 0, lastT = 0, lastSched = 0;
+  let deltas = [], uploadedLastFrame = false; // refresh estimate (median of recent frames, upload frames left out)
   const setState = (s) => { if (root.dataset.state !== s) root.dataset.state = s; };
 
   /* ---------- UI: chapter, next card, height ---------- */
   let shownChapter = 0, wantChapter = 0, chapterBusy = false;
   let shownNext = -1, nextTimer = 0;
   let hShown = PICTURES[4].height, hText = '';
-  let rulerH = 0;
+  let rulerH = 0, lastDot = '';
   const heights = PICTURES.map((p) => p.height);
   const SLIDE = { duration: 800, easing: 'cubic-bezier(.77,0,.18,1)', fill: 'both' };
 
@@ -185,7 +97,8 @@ function init(root) {
     if (Math.abs(target - hShown) < 0.01) hShown = target;
     const txt = String(Math.round(hShown));
     if (txt !== hText) { hText = txt; ui.heightNum.textContent = txt; }
-    if (rulerH) ui.dot.style.transform = `translate3d(0, ${(-M.clamp(hShown / 240, 0, 1) * (rulerH - 1)).toFixed(2)}px, 0)`;
+    const dotY = rulerH ? (-M.clamp(hShown / 240, 0, 1) * (rulerH - 1)).toFixed(1) : '';
+    if (dotY !== lastDot) { lastDot = dotY; ui.dot.style.transform = `translate3d(0, ${dotY}px, 0)`; }
     if (now - lastT > 250) { lastT = now; root.dataset.t = T.toFixed(3); }
   }
 
@@ -199,8 +112,8 @@ function init(root) {
   let blank = null, readFb = null, drawFb = null;
   if (prog) {
     gl.useProgram(prog);
-    for (const n of ['uA0', 'uB0', 'uA1', 'uB1', 'uA2', 'uB2', 'uSize0', 'uSize1', 'uSize2', 'uMix', 'uWater0', 'uWater1', 'uWater2',
-      'uRes', 'uCover', 'uF', 'uEdge1', 'uEdge', 'uTime', 'uWaterOn']) U[n] = gl.getUniformLocation(prog, n);
+    for (const n of ['uA0', 'uB0', 'uA1', 'uB1', 'uA2', 'uB2', 'uSize0', 'uSize1', 'uSize2', 'uMix', 'uZoom', 'uWater0', 'uWater1', 'uWater2',
+      'uRes', 'uCover', 'uF', 'uEdge1', 'uTime', 'uWaterOn']) U[n] = gl.getUniformLocation(prog, n);
     ['uA0', 'uB0', 'uA1', 'uB1', 'uA2', 'uB2'].forEach((n, i) => gl.uniform1i(U[n], i));
     gl.bindVertexArray(gl.createVertexArray());
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
@@ -209,7 +122,9 @@ function init(root) {
     gl.bindTexture(gl.TEXTURE_2D, blank);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([13, 20, 32, 255]));
     readFb = gl.createFramebuffer(); drawFb = gl.createFramebuffer();
-    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); live = false; failed = true; stop(); goFallback(); });
+    // Deliberately simple: a lost context ends the dive for this visit and leaves the static still
+    // (webglcontextrestored is not handled; it would need every texture rebuilt).
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); live = false; giveUpForGood(); });
   }
 
   /* ---------- canvas size: DPR capped at 2, lowered in quarter steps under 9.5 MP ---------- */
@@ -220,9 +135,17 @@ function init(root) {
     const w = Math.max(1, Math.round(cssW * dpr)), h = Math.max(1, Math.round(cssH * dpr));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     sharp = M.sharpSize(w, isPhone);
+    if (!live && sharp === 4096) poolTarget = M.POOL_4096; // pool is made while the loader is up
     measure();
   }
+  let poolTarget = 0;
   resize();
+  // Browser zoom or a move to another screen changes the DPR without resizing the canvas box.
+  const watchDpr = () => {
+    const mq = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+    mq.addEventListener('change', () => { resize(); watchDpr(); }, { once: true });
+  };
+  watchDpr();
   if ('ResizeObserver' in window) new ResizeObserver(() => { resize(); kick(); }).observe(canvas);
   else window.addEventListener('resize', () => { resize(); kick(); });
 
@@ -230,7 +153,6 @@ function init(root) {
   // pics[i].tiers: ready versions, best first after sorting; each { tex, w, h, levels, readyAt, size }
   const pics = PICTURES.map(() => ({ tiers: [], loading1024: false, sharpJob: null, failed1024: 0 }));
   const pool4096 = [];
-  let poolTarget = 0;
   const smallQ = [], largeQ = [];
 
   const levelsFor = (w, h) => Math.floor(Math.log2(Math.max(w, h))) + 1;
@@ -246,7 +168,8 @@ function init(root) {
     return { tex, w, h, levels };
   }
   function freeTexture(t) {
-    if (t.w === 4096 && t.h === 4096) pool4096.push({ tex: t.tex, w: t.w, h: t.h, levels: t.levels }); // never thrown away
+    // 4096 textures are handed on to the next picture (the pool holds at most five, about 90 MB each)
+    if (t.w === 4096 && t.h === 4096 && pool4096.length < M.POOL_4096) pool4096.push({ tex: t.tex, w: t.w, h: t.h, levels: t.levels });
     else gl.deleteTexture(t.tex);
   }
   function addTier(i, t, size) {
@@ -290,7 +213,7 @@ function init(root) {
     const t = job.t;
     gl.bindTexture(gl.TEXTURE_2D, t.tex);
     if (job.row < t.h) {
-      const rows = Math.min(M.stripRows(Math.max(t.w, t.h), frameMs), t.h - job.row);
+      const rows = Math.min(M.stripRows(Math.max(t.w, t.h), M.refreshMs(deltas)), t.h - job.row);
       gl.pixelStorei(gl.UNPACK_SKIP_ROWS, job.row);
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, job.row, t.w, rows, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
       gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
@@ -327,14 +250,22 @@ function init(root) {
     if (job.bmp.width >= 2048 || job.bmp.height >= 2048) largeQ.push(job); else smallQ.push(job);
     kick();
   }
+  /** One frame's share of GPU uploads. Returns true when it did any work. */
   function pump() {
+    let worked = false;
     let n = live ? 1 : 4;
-    while (n-- > 0 && smallQ.length) uploadSmall(smallQ.shift());
-    if (largeQ.length && stepLarge(largeQ[0])) largeQ.shift();
+    while (n-- > 0 && smallQ.length) { uploadSmall(smallQ.shift()); worked = true; }
+    if (largeQ.length) { worked = true; if (stepLarge(largeQ[0])) largeQ.shift(); }
     if (!live && pool4096.length < poolTarget && !largeQ.length) {
-      const t = newTexture(4096, 4096); // created while the loader is up, handed on from picture to picture
-      pool4096.push(t);
+      pool4096.push(newTexture(4096, 4096)); // created while the loader is up, handed on from picture to picture
+      worked = true;
     }
+    return worked;
+  }
+  /** Close every decoded picture still waiting for upload (the dive has given up). */
+  function drainQueues() {
+    for (const job of [...smallQ, ...largeQ]) { job.cancelled = true; if (job.bmp && job.bmp.close) job.bmp.close(); }
+    smallQ.length = 0; largeQ.length = 0;
   }
 
   /* ---------- downloads ---------- */
@@ -345,7 +276,8 @@ function init(root) {
     return createImageBitmap(blob, { premultiplyAlpha: 'none' });
   }
 
-  let got512 = 0, ready512 = 0;
+  let got512 = 0, ready512 = 0, lost512 = 0;
+  const missing = new Set();
   function progress() {
     const p = got512 / PICTURES.length;
     ui.fill.style.setProperty('--p', p.toFixed(3));
@@ -355,15 +287,23 @@ function init(root) {
     const order = PICTURES.map((_, i) => i).sort((a, b) => Math.abs(M.ringDelta(a, 4)) - Math.abs(M.ringDelta(b, 4)));
     for (const i of order) {
       const url = pictureUrl(PICTURES[i].file, 512);
-      const attempt = (left) => fetchBitmap(url).then((bmp) => {
+      const attempt = (n) => fetchBitmap(url).then((bmp) => {
+        if (failed) { bmp.close && bmp.close(); return; }
         got512++; progress();
-        enqueue({ i, size: 512, bmp, done: () => { ready512++; if (ready512 === PICTURES.length) goLive(); } });
+        enqueue({ i, size: 512, bmp, done: () => { ready512++; settle(); } });
       }, () => {
-        if (left > 0) setTimeout(() => attempt(left - 1), 500);
-        else { failed = true; goFallback(); stop(); }
+        if (failed) return;
+        if (n < M.RETRY_DELAYS.length) { setTimeout(() => attempt(n + 1), M.RETRY_DELAYS[n]); return; }
+        lost512++; missing.add(i); settle(); // drawn from the picture before it (see bindLayer)
       });
-      attempt(1);
+      attempt(0);
     }
+  }
+
+  function settle() {
+    const o = M.loaderOutcome(ready512, lost512);
+    if (o === 'ready') goLive();
+    else if (o === 'fallback') giveUpForGood();
   }
 
   function start1024(i) {
@@ -405,37 +345,29 @@ function init(root) {
     if (sq >= 0) { smallQ.splice(sq, 1); job.bmp && job.bmp.close && job.bmp.close(); }
   }
 
-  /* Which better versions to fetch, keep or let go (a few times a second). */
+  /* Which better versions to fetch, keep or let go (a few times a second); the plan is dive-math.planLoads.
+     k = floor(T): the sets around it also cover picture k+1, which fills the screen once f > 0.5. */
   function schedule() {
-    const k = M.wrapIndex(Math.floor(T));
-    const dir = motion.dir;
-    // 1024: nine ahead, five behind, one at a time, nearest first; dropped beyond thirteen away
-    for (let i = 0; i < pics.length; i++) if (!M.keep1024(i, k) && pics[i].tiers.some((t) => t.size === 1024)) dropTier(i, 1024);
-    if (!pics.some((p) => p.loading1024)) {
-      const i = M.wanted1024(k, dir).find((j) => !pics[j].loading1024 && pics[j].failed1024 < 2 && !pics[j].tiers.some((t) => t.size >= 1024));
-      if (i !== undefined) start1024(i);
-    }
-    if (sharp <= 1024) return;
-    // sharp: on screen, next three in the direction of travel, one behind; at most three downloads at once
-    for (let i = 0; i < pics.length; i++) {
-      const p = pics[i];
-      for (const t of p.tiers) if (t.size >= 2048 && !M.keepSharp(i, k, t.size)) dropTier(i, t.size);
-      const job = p.sharpJob;
-      if (job && (M.abortSharp(i, k, dir) || !M.keepSharp(i, k, job.size))) cancelSharp(i);
-    }
-    if (!M.mayStartSharp(motion.v)) return; // fast dives ride on 1024
-    for (const i of M.wantedSharp(k, dir)) {
-      if (sharpInFlight >= M.MAX_SHARP_DOWNLOADS) break;
-      const p = pics[i];
-      if (p.sharpJob || p.tiers.some((t) => t.size >= sharp) || p.sharpFailed >= 2) continue;
-      startSharp(i, sharp);
-    }
+    const plan = M.planLoads({
+      k: M.wrapIndex(Math.floor(T)), dir: motion.dir, v: motion.v, sharp, sharpInFlight,
+      pics: pics.map((p) => ({ sizes: p.tiers.map((t) => t.size), loading1024: p.loading1024, failed1024: p.failed1024,
+        sharpJob: p.sharpJob && { size: p.sharpJob.size, downloading: p.sharpJob.downloading }, sharpFailed: p.sharpFailed || 0 })),
+    });
+    for (const [i, size] of plan.drop) dropTier(i, size);
+    for (const i of plan.cancel) cancelSharp(i);
+    if (plan.start1024 !== null && !missing.has(plan.start1024)) start1024(plan.start1024);
+    for (const [i, size] of plan.startSharp) if (!missing.has(i)) startSharp(i, size);
   }
 
   /* ---------- drawing ---------- */
   const SIZES = [new Float32Array(4), new Float32Array(4), new Float32Array(4)];
-  const MIX = new Float32Array(3);
-  function bindLayer(j, i, now) {
+  const MIX = new Float32Array(3), ZOOM = new Float32Array(3);
+  const hasPic = (i) => pics[i].tiers.length > 0;
+  function bindLayer(j, want, now) {
+    // a picture that never arrived is drawn from the middle of the nearest earlier one, which holds it
+    const anc = M.ancestorFor(want, hasPic);
+    const i = anc ? anc.index : want;
+    ZOOM[j] = anc ? Math.pow(0.5, anc.steps) : 1;
     const tiers = pics[i].tiers;
     let A = tiers[0], B = tiers[0], m = 0;
     if (A) {
@@ -449,7 +381,7 @@ function init(root) {
     const s = SIZES[j];
     s[0] = A ? A.w : 1; s[1] = A ? A.h : 1; s[2] = B ? B.w : 1; s[3] = B ? B.h : 1;
     MIX[j] = m;
-    const w = PICTURES[i].water;
+    const w = ZOOM[j] === 1 && PICTURES[i].water;
     if (w) gl.uniform4f(U['uWater' + j], w.top, w.half, w.widen, 1); else gl.uniform4f(U['uWater' + j], 0, 0, 0, 0);
     return m > 0 && m < 1;
   }
@@ -462,10 +394,10 @@ function init(root) {
     for (let j = 0; j < 3; j++) fading = bindLayer(j, M.wrapIndex(k + j), now) || fading;
     gl.uniform4fv(U.uSize0, SIZES[0]); gl.uniform4fv(U.uSize1, SIZES[1]); gl.uniform4fv(U.uSize2, SIZES[2]);
     gl.uniform3fv(U.uMix, MIX);
+    gl.uniform3fv(U.uZoom, ZOOM);
     gl.uniform2f(U.uRes, canvas.width, canvas.height);
     gl.uniform1f(U.uCover, Math.max(canvas.width, canvas.height));
     gl.uniform1f(U.uF, f);
-    gl.uniform1f(U.uEdge, M.EDGE);
     gl.uniform1f(U.uEdge1, M.edgeWidth(1, f));
     gl.uniform1f(U.uTime, (now / 1000) % 1000);
     gl.uniform1f(U.uWaterOn, reduced ? 0 : 1);
@@ -477,14 +409,14 @@ function init(root) {
   function frame(now) {
     raf = 0;
     const dtMs = last ? now - last : 16.7;
+    if (last) deltas = M.pushFrameDelta(deltas, dtMs, uploadedLastFrame);
     last = now;
-    frameMs = frameMs * 0.9 + Math.min(dtMs, 50) * 0.1;
     const dt = Math.min(0.25, dtMs / 1000); // a long hitch never jumps the dive
     if (live) {
       motion = M.stepMotion(motion, dt, { reduced, paused });
       T = ((T + motion.v * dt) % M.N + M.N) % M.N;
     }
-    pump();
+    uploadedLastFrame = pump();
     if (live && now - lastSched > 120) { lastSched = now; schedule(); }
     if (live) draw(now);
     updateUI(dt, now);
@@ -510,6 +442,15 @@ function init(root) {
     clearTimeout(giveUp);
     setState('ready');
     kick();
+  }
+  /** Pictures failed for good (or the GL context was lost): keep the still, stop, free what waits. */
+  function giveUpForGood() {
+    if (failed) return;
+    failed = true;
+    clearTimeout(giveUp);
+    stop();
+    drainQueues();
+    goFallback();
   }
   function goFallback() {
     if (root.dataset.state === 'fallback') return;
@@ -585,7 +526,6 @@ function init(root) {
   showNext(M.nextIndex(T), true);
   updateUI(0, performance.now());
   if (!prog) { failed = true; goFallback(); return; }
-  if (sharp === 4096) poolTarget = 5;
   load512();
   start();
 }

@@ -65,13 +65,18 @@ function watchErrors(page) {
   const browser = await chromium.launch(launch);
 
   /* A fresh page in its own context. Remote hero photos come from local fixtures.
-     newPage({ ..., failImages: true }) makes every images.higgs.ai request fail instead. */
+     newPage({ ..., failImages: true }) makes every images.higgs.ai request fail instead;
+     failImages: [7, 9] fails only those hero pictures (1-based spec numbers). */
   async function newPage(opts = {}) {
     const { failImages, ...ctxOpts } = opts;
     const ctx = await browser.newContext(ctxOpts);
     const page = await ctx.newPage();
-    await page.route('https://images.higgs.ai/**', (r) => failImages ? r.abort('failed')
-      : r.fulfill({ path: fixtureFor(r.request().url()), contentType: 'image/webp', headers: { 'access-control-allow-origin': '*' } }));
+    await page.route('https://images.higgs.ai/**', (r) => {
+      const url = r.request().url();
+      const n = path.basename(fixtureFor(url), '.webp'); // '01' … '33' for hero pictures
+      if (failImages === true || (Array.isArray(failImages) && failImages.includes(+n))) return r.abort('failed');
+      return r.fulfill({ path: fixtureFor(url), contentType: 'image/webp', headers: { 'access-control-allow-origin': '*' } });
+    });
     page.errors = watchErrors(page);
     const close = page.close.bind(page);
     page.close = async () => { await close(); await ctx.close(); };
