@@ -1,0 +1,144 @@
+{
+  "_readme": "The companies shown in the Verticals section of the Home page, in this order. To add a company, copy one object and change it: images must be files under assets/img/, the logo a file under assets/img/logos/, phone 'tel' digits only with +94, socials full https:// links. The contact list at the bottom of the Home page is plain HTML in index.html; update it too.",
+  "verticals": [
+    {
+      "id": "sahan-engineering",
+      "name": "Sahan Engineering & Construction",
+      "also": "and Sahan Homes",
+      "sector": "Construction & homes",
+      "tagline": "Twenty-five years of building, from factories and schools to the homes families grow up in.",
+      "image": "assets/img/eng-site.webp",
+      "imageAlt": "Engineers in hard hats looking over a large construction site",
+      "gallery": [
+        { "src": "assets/img/eng-plans.webp", "alt": "An engineer marking up building plans" },
+        { "src": "assets/img/construction-warehouse.webp", "alt": "Inside a tall, fully stocked warehouse" }
+      ],
+      "logo": "assets/img/logos/sahan-homes.webp",
+      "logoAlt": "Sahan Homes logo",
+      "logoBg": "#28322a",
+      "description": [
+        "This is where the Sahan story began. Sahan Engineering & Construction was founded in Gampaha in 2001, taking on civil and building works for public and private clients — the kind of projects where every detail is inspected and every deadline matters.",
+        "Since then the team has built factories and warehouses, schools, banks, water-treatment works, defence facilities and homes, and holds ICTAD Grade C-4 registration.",
+        "Sahan Homes is our housing arm. It brings everything we have learned on site straight to homeowners and apartment buyers — starting with AVORA Residences, rising above Gampaha now."
+      ],
+      "offers": ["Commercial & industrial buildings", "Roads, bridges & water works", "Government projects", "Apartments & luxury homes with Sahan Homes"],
+      "note": "Building since 2001 · Head office in Gampaha",
+      "link": { "href": "/properties.html", "label": "See AVORA Residences" },
+      "phones": [
+        { "label": "Mobile", "display": "+94 77 239 9049", "tel": "+94772399049" },
+        { "label": "Office", "display": "+94 33 223 3004", "tel": "+94332233004" }
+      ],
+      "socials": [
+        { "network": "Instagram", "url": "https://www.instagram.com/sahan.homes?cplk=bjN1aGZ1dXdobHJj" },
+        { "network": "Facebook", "url": "https://www.facebook.com/share/19hLQZNgRC/" }
+      ]
+    },
+    {
+      "id": "kaze",
+      "name": "Kaze Restaurant & Pub",
+      "sector": "Restaurant & pub",
+      "tagline": "Chinese and Sri Lankan favourites, private rooms and a lively pub in the heart of Gampaha.",
+      "image": "assets/img/fb-dining.webp",
+      "imageAlt": "A warm, wood-panelled dining room set for dinner",
+      "gallery": [
+        { "src": "assets/img/fb-bar.webp", "alt": "The bar, lit with hanging lamps" },
+        { "src": "assets/img/fb-private.webp", "alt": "A private dining room with a long table" }
+      ],
+      "logo": "assets/img/logos/kaze.webp",
+      "logoAlt": "Kaze Restaurant & Pub logo",
+      "logoBg": "#78827a",
+      "description": [
+        "Kaze is where the group pulls up a chair. The kitchen cooks Chinese and Sri Lankan dishes with real care, and the pub keeps the evening going — and yes, you are welcome to bring your own bottle.",
+        "Celebrating something? Book one of three VIP rooms, two karaoke rooms or the banquet hall. Staying in tonight? Order through Uber Eats or PickMe."
+      ],
+      "offers": ["Chinese & Sri Lankan dining", "VIP & karaoke rooms", "Pub & banquet hall", "Delivery & takeaway"],
+      "note": "Open daily, 11.00 AM – 11.30 PM · Gampaha",
+      "phones": [
+        { "label": "Reservations", "display": "+94 76 818 6454", "tel": "+94768186454" },
+        { "label": "Restaurant", "display": "(033) 222 2221", "tel": "+94332222221" }
+      ],
+      "socials": [
+        { "network": "Instagram", "url": "https://www.instagram.com/kaze.sl?psln=MTl5bmgwOGE3NzlqZw==" },
+        { "network": "Facebook", "url": "https://www.facebook.com/share/1LkSvFtDPR/" }
+      ]
+    },
+    {
+      "id": "pure-spring",
+      "name": "Pure Spring",
+      "sector": "Natural mineral water",
+      "tagline": "Mineral water from a 115-metre aquifer, bottled right at the source in Bandarawela.",
+      "image": "assets/img/pure-spring-source.webp",
+      "imageAlt": "A bottle of Pure Spring water rising out of clear, rushing water",
+      "imagePosition": "0% 50%",
+      "gallery": [
+        { "src": "assets/img/pure-spring-delivery.webp", "alt": "A Pure Spring delivery truck carrying a 19 litre bottle" },
+        { "src": "assets/img/pure-spring-dispenser.webp", "alt": "A 19 litre Pure Spring bottle on a water dispenser" }
+      ],
+      "logo": "assets/img/logos/pure-spring.webp",
+      "logoAlt": "Pure Spring logo",
+      "logoBg": "#ffffff",
+      "description": [
+        "In 2018 the group stepped beyond construction for the first time with Pure Spring — Green Lanka Eco Science and Technologies. We draw natural mineral water from a 115-metre-deep aquifer and bottle it at source on a fully automated line in Bandarawela.",
+        "Bottles run from 500 ml to 19 L, made to ISO 22000, SLS, HACCP and GMP standards, and are sold across the island, with home and office delivery."
+      ],
+      "offers": ["500 ml – 19 L bottles", "19 L dispensers & refills", "Retail, wholesale & corporate supply", "Home & office delivery"],
+      "note": "Bottled at source in Bandarawela since 2018",
+      "phones": [
+        { "label": "Orders", "display": "+94 76 132 3607", "tel": "+94761323607" }
+      ],
+      "socials": [
+        { "network": "Instagram", "url": "https://www.instagram.com/purespring.water?psln=ZDl1MTcxa3lwZXU4" },
+        { "network": "Facebook", "url": "https://www.facebook.com/share/19qhDEyM5W/" }
+      ]
+    },
+    {
+      "id": "invest-lanka",
+      "name": "Invest Lanka",
+      "sector": "Financial services",
+      "tagline": "Fair, friendly finance — personal loans, gold loans and leasing for three-wheelers and motorcycles.",
+      "image": "assets/img/finance-gold.webp",
+      "imageAlt": "Gold bars glowing in warm light",
+      "gallery": [
+        { "src": "assets/img/finance-desk.webp", "alt": "Two people going through paperwork at a desk" }
+      ],
+      "logo": "assets/img/logos/invest-lanka.webp",
+      "logoAlt": "Invest Lanka logo",
+      "logoBg": "#ffffff",
+      "description": [
+        "Invest Lanka is the group's finance arm, there for households and small businesses when life needs a little extra support. We keep the terms clear and the valuations fair, and we sit down with you in person in Gampaha.",
+        "Choose a personal loan, a gold loan secured against your jewellery, or leasing for a three-wheeler or motorcycle."
+      ],
+      "offers": ["Personal loans", "Gold loans", "Three-wheeler leasing", "Motorcycle leasing"],
+      "note": "Arranged in person in Gampaha",
+      "phones": [
+        { "label": "Enquiries", "display": "+94 76 132 3607", "tel": "+94761323607" }
+      ],
+      "socials": []
+    },
+    {
+      "id": "cassandra",
+      "name": "Cassandra",
+      "sector": "Trade & logistics",
+      "tagline": "A Dubai trading house moving fresh produce between Sri Lanka, the Gulf and beyond.",
+      "image": "assets/img/trade-dubai.webp",
+      "imageAlt": "The Dubai skyline at golden hour",
+      "gallery": [
+        { "src": "assets/img/trade-port.webp", "alt": "A busy container port seen from above" },
+        { "src": "assets/img/commit-sourcing.webp", "alt": "Fresh vegetables and fruit stacked at a market" }
+      ],
+      "logo": "assets/img/logos/cassandra-light.webp",
+      "logoAlt": "Cassandra logo",
+      "logoBg": "#ffffff",
+      "description": [
+        "Cassandra is our trading business, registered in Dubai. It imports and exports fresh produce — vegetables above all — sourcing, consolidating and shipping between Sri Lanka, the Gulf and other markets.",
+        "Cassandra supplies wholesalers, retailers and hospitality buyers with fresh produce. Nature, within reach."
+      ],
+      "offers": ["Imports & exports", "Fresh produce logistics", "Sourcing & consolidation", "Wholesale & retail supply"],
+      "note": "Registered in Dubai · fresh produce at the core",
+      "phones": [
+        { "label": "Enquiries", "display": "+94 76 132 3607", "tel": "+94761323607" }
+      ],
+      "socials": []
+    }
+  ]
+}

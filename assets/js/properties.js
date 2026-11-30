@@ -138,9 +138,9 @@
     if (href) {
       var a = el('a', 'btn btn--sm btn--ghost pcard__cta');
       a.href = href;
-      if (/^https:/i.test(href)) { a.target = '_blank'; a.rel = 'noopener'; }
+      if (/^https:/i.test(href)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
       a.appendChild(document.createTextNode('Explore'));
-      var sr = el('span', 'visually-hidden', ' ' + (str(p.name) || 'property'));
+      var sr = el('span', 'sr-only visually-hidden', ' ' + (str(p.name) || 'property'));
       a.appendChild(sr);
       var arrow = document.createElementNS(SVG, 'svg');
       arrow.setAttribute('class', 'ico');
@@ -161,7 +161,7 @@
       .filter(function (p) { return p && p.published === true && str(p.name); });
     while (root.firstChild) root.removeChild(root.firstChild);
     if (!items.length) {
-      root.appendChild(el('p', 'portfolio__empty', 'New Sahan Homes developments will be listed here as they launch.'));
+      root.appendChild(el('p', 'portfolio__empty', 'Properties from Sahan Group will appear here.'));
       return 0;
     }
     items.forEach(function (p, i) {

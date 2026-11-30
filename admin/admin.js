@@ -18,8 +18,8 @@
     maxImageBytes: 2 * 1024 * 1024,
     timeoutMs: 45000,
     sitePath: 'data/site.json',
-    pages: ['index.html', 'about.html', 'verticals.html', 'properties.html', 'careers.html', '404.html'],
-    scripts: ['assets/js/main.js']
+    pages: ['index.html', 'properties.html', 'careers.html', 'careers-thanks.html', '404.html'],
+    scripts: ['data/verticals.json']   // plain-text files that also carry the contact details
   };
   /* Test mode: /admin/?branch=admin-sandbox reads and writes that branch instead
      of the live one, so the admin can be tried without touching the website. */
@@ -620,13 +620,17 @@
     text = swapAll(text, o.phone.display, n.phone.display);
     text = swapAll(text, 'tel:' + o.officePhone.tel, 'tel:' + n.officePhone.tel);
     text = swapAll(text, o.officePhone.display, n.officePhone.display);
+    if (/\.json$/.test(path)) {             // data files keep the bare number: "tel": "+94…"
+      text = swapAll(text, '"' + o.phone.tel + '"', '"' + n.phone.tel + '"');
+      text = swapAll(text, '"' + o.officePhone.tel + '"', '"' + n.officePhone.tel + '"');
+    }
     if (html) {
       text = swapAll(text, escAttr(o.mapsUrl), escAttr(n.mapsUrl));
       text = swapAll(text, o.mapsUrl, escAttr(n.mapsUrl));
       SOCIALS.forEach(function (s) {
-        var re = new RegExp('<a href="[^"]*"(?: target="_blank" rel="noopener")?(\\s+aria-label="(?:Sahan Group on )?' + s[1] + '")', 'g');
+        var re = new RegExp('<a href="[^"]*"(?: target="_blank" rel="noopener(?: noreferrer)?")?(\\s+aria-label="(?:Sahan Group on )?' + s[1] + '")', 'g');
         var url = n.socials[s[0]];
-        text = text.replace(re, url ? '<a href="' + escAttr(url) + '" target="_blank" rel="noopener"$1' : '<a href="#"$1');
+        text = text.replace(re, url ? '<a href="' + escAttr(url) + '" target="_blank" rel="noopener noreferrer"$1' : '<a href="#"$1');
       });
     }
     return text;

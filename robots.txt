@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /careers-thanks.html
 
 Sitemap: https://sahangroup.lk/sitemap.xml
