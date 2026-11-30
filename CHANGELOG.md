@@ -7,6 +7,20 @@ Newest entries first. Keep this file updated with each design or content pass.
 
 ## November 2026
 
+### Rebuild
+**30 Nov 2026**
+
+The site was rebuilt from scratch as a three-page site plus a CV thanks page.
+
+- **Home** (hero dive, About us, Verticals, Contact us), **Properties** (AVORA walk-through) and **Careers** (Netlify Forms CV portal). About and Verticals are now Home sections; `/about` and `/verticals` redirect to `/#about` and `/#verticals`.
+- Verticals are data-driven (`data/verticals.json`); logos appear only in that section.
+- New shared header and footer, self-hosted Marcellus and Poppins, `?v=20261130` cache-busting.
+- Removed the old design system (`styles.css`), unused images, old logo copies and the `preview/` screenshots. The admin now has its own `admin.css`.
+- `og-image.jpg` is now an AVORA image; canonical and absolute Open Graph URLs added.
+- `robots.txt` blocks `/admin/` and `/careers-thanks.html`; `404.html` uses the new shell.
+- Tests cover shell, verticals, hero, properties, careers, admin, security headers and that every local file reference resolves.
+- Follow-up for the client: confirm the Kaze BYOB wording, and enable the `careers` form email notification in Netlify.
+
 ### Property portfolio + admin
 **18 Nov 2026**
 

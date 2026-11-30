@@ -390,8 +390,8 @@ module.exports = async function ({ BASE, read, test, newPage }) {
     const real = JSON.parse(read('data/properties.json'));
     const fake = { properties: [
       real.properties[0],
-      { id: 'next', published: true, name: 'Next <img src=x onerror="window.__xss=1">', image: 'assets/img/avora-dusk-900.webp', imageAlt: 'x', status: ['New'], price: '30M', priceLabel: 'From LKR', link: 'javascript:alert(1)', specs: {} },
-      { id: 'draft', published: false, name: 'Draft project', image: 'assets/img/avora-dusk-900.webp', imageAlt: 'x', status: [], specs: {} },
+      { id: 'next', published: true, name: 'Next <img src=x onerror="window.__xss=1">', image: 'assets/img/avora-brochure/tower-day-800.webp', imageAlt: 'x', status: ['New'], price: '30M', priceLabel: 'From LKR', link: 'javascript:alert(1)', specs: {} },
+      { id: 'draft', published: false, name: 'Draft project', image: 'assets/img/avora-brochure/tower-day-800.webp', imageAlt: 'x', status: [], specs: {} },
       { id: 'evil-img', published: true, name: 'Bad image', image: 'https://evil.example/x.png', imageAlt: 'x', status: [], specs: {} }
     ] };
     await page.route('**/data/properties.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(fake) }));

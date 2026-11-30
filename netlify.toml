@@ -52,25 +52,25 @@
 # The old About and Verticals pages now live as sections of the Home page (#about, #verticals).
 [[redirects]]
   from = "/about.html"
-  to = "/"
+  to = "/#about"
   status = 301
   force = true
 
 [[redirects]]
   from = "/about"
-  to = "/"
+  to = "/#about"
   status = 301
   force = true
 
 [[redirects]]
   from = "/verticals.html"
-  to = "/"
+  to = "/#verticals"
   status = 301
   force = true
 
 [[redirects]]
   from = "/verticals"
-  to = "/"
+  to = "/#verticals"
   status = 301
   force = true
 

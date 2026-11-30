@@ -90,7 +90,7 @@ module.exports = async function ({ ROOT, BASE, read, test, watchErrors, newPage 
     await page.fill('#f-bedrooms', '2 & 3 bedroom apartments');
     await page.fill('#f-price', '30M');
     await page.fill('#f-link', '#register');
-    await page.setInputFiles('#f-image', path.join(ROOT, 'assets/img/avora-dusk-900.webp'));
+    await page.setInputFiles('#f-image', path.join(ROOT, 'assets/img/avora-brochure/tower-day-800.webp'));
     await page.waitForFunction(() => document.querySelector('[data-preview] img') && document.querySelector('[data-preview] img').src.startsWith('data:'));
     assert.equal(await page.locator('[data-preview] .pcard__name').textContent(), 'Test Heights');
     await page.click('[data-form] button[type=submit]');

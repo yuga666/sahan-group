@@ -234,14 +234,34 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
 
   console.log('\nOld pages, headers, security');
 
-  await test('about.html and verticals.html are gone and 301 to /', async () => {
+  await test('about.html and verticals.html are gone and 301 to their Home sections', async () => {
     assert.ok(!exists('about.html') && !exists('verticals.html'));
     const toml = read('netlify.toml');
     for (const from of ['/about.html', '/about', '/verticals.html', '/verticals']) {
-      const re = new RegExp('\\[\\[redirects\\]\\]\\s*from = "' + from.replace('.', '\\.') + '"\\s*to = "/"\\s*status = 301');
+      const to = from.startsWith('/about') ? '/#about' : '/#verticals';
+      const re = new RegExp('\\[\\[redirects\\]\\]\\s*from = "' + from.replace('.', '\\.') + '"\\s*to = "' + to + '"\\s*status = 301');
       assert.match(toml, re, 'redirect ' + from);
     }
     for (const f of htmlFiles(ROOT)) assert.ok(!/(about|verticals)\.html/.test(read(f)), f + ' still links to a removed page');
+  });
+
+  await test('Every local src/href/url() in HTML, CSS and admin resolves to a file on disk', async () => {
+    const files = [...htmlFiles(ROOT), 'admin/admin.css', ...fs.readdirSync(path.join(ROOT, 'assets/css')).map((f) => 'assets/css/' + f)];
+    const missing = [];
+    for (const f of files) {
+      const src = read(f);
+      const refs = f.endsWith('.css')
+        ? [...src.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)].map((m) => m[1])
+        : [...src.matchAll(/\b(?:src|href|poster)="([^"]+)"/g)].map((m) => m[1]);
+      for (const raw of refs) {
+        if (/^(https?:|mailto:|tel:|data:|#|javascript:)/.test(raw)) continue;
+        const clean = raw.split('#')[0].split('?')[0];
+        if (!clean) continue;
+        const abs = clean.startsWith('/') ? path.join(ROOT, clean) : path.join(ROOT, path.dirname(f), clean);
+        if (!fs.existsSync(abs)) missing.push(f + ' -> ' + raw);
+      }
+    }
+    assert.deepEqual(missing, []);
   });
 
   await test('CSP and security headers in netlify.toml', async () => {
