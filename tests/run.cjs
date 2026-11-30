@@ -1,5 +1,5 @@
 /* Sahan Group site checks.
-   Run:  cd tests && npm install && node run.cjs          (all suites)
+   Run:  cd tests && npm install && node run.cjs          (all suites, dive-math unit tests first)
          node run.cjs site | node run.cjs admin            (one suite)
    In the cloud:  PW_CHROMIUM_PATH=/opt/pw-browsers/chromium node run.cjs
    Serves the site locally with the same Content-Security-Policy as netlify.toml and drives
@@ -18,6 +18,13 @@ const CSP = /Content-Security-Policy = "([^"]+)"/.exec(read('netlify.toml'))[1];
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json',
   '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 const FIXTURE_IMAGE = path.join(ROOT, 'assets/img/avora-day-900.webp');
+/* Hero pictures: each of the 33 files gets its own numbered stand-in (tests/fixtures/dive/NN.webp, 1-based). */
+const DIVE_FILES = [...read('assets/js/dive-data.js').matchAll(/file: '([^']+)'/g)].map((m) => m[1]);
+function fixtureFor(url) {
+  const src = new URL(url).searchParams.get('url') || '';
+  const i = DIVE_FILES.findIndex((f) => src.endsWith('/' + f));
+  return i < 0 ? FIXTURE_IMAGE : path.join(__dirname, 'fixtures/dive', String(i + 1).padStart(2, '0') + '.webp');
+}
 
 function serve() {
   const srv = http.createServer((req, res) => {
@@ -52,15 +59,19 @@ function watchErrors(page) {
   const only = process.argv[2];
   const srv = await serve();
   const BASE = 'http://127.0.0.1:' + srv.address().port + '/';
-  const launch = process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {};
+  // Headless Chromium draws WebGL 2 with SwiftShader.
+  const launch = { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] };
+  if (process.env.PW_CHROMIUM_PATH) launch.executablePath = process.env.PW_CHROMIUM_PATH;
   const browser = await chromium.launch(launch);
 
-  /* A fresh page in its own context. Remote hero photos come from a local fixture. */
+  /* A fresh page in its own context. Remote hero photos come from local fixtures.
+     newPage({ ..., failImages: true }) makes every images.higgs.ai request fail instead. */
   async function newPage(opts = {}) {
-    const ctx = await browser.newContext(opts);
+    const { failImages, ...ctxOpts } = opts;
+    const ctx = await browser.newContext(ctxOpts);
     const page = await ctx.newPage();
-    await page.route('https://images.higgs.ai/**', (r) => r.fulfill({ path: FIXTURE_IMAGE, contentType: 'image/webp',
-      headers: { 'access-control-allow-origin': '*' } }));
+    await page.route('https://images.higgs.ai/**', (r) => failImages ? r.abort('failed')
+      : r.fulfill({ path: fixtureFor(r.request().url()), contentType: 'image/webp', headers: { 'access-control-allow-origin': '*' } }));
     page.errors = watchErrors(page);
     const close = page.close.bind(page);
     page.close = async () => { await close(); await ctx.close(); };
@@ -68,6 +79,12 @@ function watchErrors(page) {
   }
 
   const ctx = { ROOT, BASE, CSP, browser, read, exists, test, watchErrors, newPage };
+  /* Pure dive maths first: Node unit tests, no browser. */
+  if (!only || only === 'dive-math') {
+    const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'dive-math.test.mjs')], { encoding: 'utf8' });
+    process.stdout.write(r.stdout + r.stderr);
+    results.push([r.status === 0 ? 'PASS' : 'FAIL', 'dive-math unit tests']);
+  }
   for (const suite of ['site', 'admin']) {
     if (only && only !== suite) continue;
     await require('./' + suite + '.cjs')(ctx);

@@ -362,13 +362,183 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     await rm.close();
   });
 
-  await test('Hero placeholder: section.dive#top with "Building the Skyline"', async () => {
+  console.log('\nHero: endless zoom dive');
+
+  /* Indexing: 0-based PICTURES[k] is drawn at T = k + f; T = 4.1 opens on PICTURES[4] = spec #5 "The Crown". */
+  const { PICTURES, pictureUrl } = await import(require('url').pathToFileURL(path.join(ROOT, 'assets/js/dive-data.js')).href);
+  const diveT = (page) => page.$eval('.dive', (d) => parseFloat(d.dataset.t));
+  async function diveReady(page) {
+    await page.waitForFunction(() => document.querySelector('.dive').dataset.state === 'ready', null, { timeout: 15000 });
+  }
+  /* Reads one pixel of a real screenshot (the WebGL canvas included). */
+  async function pixel(page, x, y) {
+    const shot = (await page.screenshot({ clip: { x, y, width: 1, height: 1 } })).toString('base64');
+    return page.evaluate(async (src) => {
+      const im = new Image(); im.src = 'data:image/png;base64,' + src; await im.decode();
+      const c = document.createElement('canvas'); c.width = c.height = 1;
+      const g = c.getContext('2d'); g.drawImage(im, 0, 0); return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3);
+    }, shot);
+  }
+
+  await test('Hero is section.dive#top, 220vh tall with a sticky 100vh pin; sections follow in order', async () => {
     const page = await newPage({ viewport: { width: 1440, height: 900 } });
     await load(page, 'index.html');
     const dive = page.locator('section.dive#top[aria-label="Sahan Group"]');
     assert.equal(await dive.count(), 1);
     assert.match(norm(await dive.textContent()), /Building the Skyline/);
     assert.deepEqual(await page.$$eval('main > section[id]', (s) => s.map((x) => x.id)), ['top', 'about', 'verticals', 'contact']);
+    const m = await page.evaluate(() => {
+      const d = document.querySelector('.dive'), pin = d.querySelector('.dive__pin');
+      return { h: d.getBoundingClientRect().height, pinH: pin.getBoundingClientRect().height, pos: getComputedStyle(pin).position, top: getComputedStyle(pin).top };
+    });
+    assert.ok(Math.abs(m.h - 1980) < 2, 'dive height ' + m.h);
+    assert.ok(Math.abs(m.pinH - 900) < 2, 'pin height ' + m.pinH);
+    assert.equal(m.pos, 'sticky'); assert.equal(m.top, '0px');
+    await page.close();
+  });
+
+  await test('Dive: WebGL 2 canvas draws the pictures, loader goes, opening copy and cards are right', async () => {
+    const page = await newPage({ viewport: { width: 1440, height: 900 } });
+    await load(page, 'index.html');
+    assert.ok(await page.locator('.dive__loader').isVisible(), 'loader shows while the 512 px pictures arrive');
+    await diveReady(page);
+    assert.ok(await page.$eval('.dive__canvas', (c) => c.getContext('webgl2') instanceof WebGL2RenderingContext), 'webgl2');
+    await page.waitForFunction(() => { const l = document.querySelector('.dive__loader'); return !l || getComputedStyle(l).visibility === 'hidden' || l.hidden; }, null, { timeout: 3000 });
+    assert.equal(norm(await page.textContent('.dive__label')), '01 · The City');
+    assert.equal(norm(await page.textContent('.dive__headline')), 'Building the Skyline');
+    assert.equal(await page.locator('.dive__headline .dive__line').count(), 2);
+    assert.equal(norm(await page.textContent('.dive__next-title')), 'Infinity Pool');
+    assert.equal(norm(await page.textContent('.dive__next-line')), 'Heated, 25 m, level 52');
+    assert.equal(await page.getAttribute('.dive__next-thumb', 'src'), pictureUrl(PICTURES[5].file, 512));
+    const h = parseInt(await page.textContent('.dive__height-num'), 10);
+    assert.ok(h >= 225 && h <= 234, 'height ' + h);
+    assert.match(norm(await page.textContent('.dive__card--height')), /above sea level/);
+    assert.match(norm(await page.textContent('.dive__hint')), /scroll to dive in/i);
+    assert.ok(await page.locator('.dive__ruler').isVisible(), 'ruler on desktop');
+    const t = await diveT(page);
+    assert.ok(t >= 4.1 && t < 4.6, 'opens at T = 4.1, got ' + t);
+    // the canvas really draws a picture (not the #0d1420 loading background)
+    const [r, g, b] = await pixel(page, 720, 450);
+    assert.ok(Math.abs(r - 13) + Math.abs(g - 20) + Math.abs(b - 32) > 30, 'centre pixel is still the night background: ' + [r, g, b]);
+    // drifts inward on its own
+    await page.waitForTimeout(1200);
+    assert.ok((await diveT(page)) > t, 'drifts inward');
+    assert.deepEqual(page.errors, []);
+    await page.close();
+  });
+
+  await test('Header over the hero: white Poppins 13px/500 links; normal header on other pages', async () => {
+    const page = await newPage({ viewport: { width: 1440, height: 900 } });
+    await load(page, 'index.html');
+    const st = await page.$eval('.site-header .nav__list > .nav__item > a[href="/careers.html"]', (a) => { const c = getComputedStyle(a); return [c.fontSize, c.fontWeight, c.color]; });
+    assert.deepEqual(st, ['13px', '500', 'rgb(255, 255, 255)']);
+    assert.equal(await page.$eval('.site-header', (h) => getComputedStyle(h).paddingTop), '30px');
+    await page.close();
+    const other = await newPage({ viewport: { width: 1440, height: 900 } });
+    await load(other, 'careers.html');
+    assert.notEqual(await other.$eval('.site-header .nav__list > .nav__item > a[href="/careers.html"]', (a) => getComputedStyle(a).fontSize), '13px');
+    await other.close();
+  });
+
+  await test('Wheel dives in (T rises, Next card changes) and the page still scrolls on to #about', async () => {
+    const page = await newPage({ viewport: { width: 1440, height: 900 } });
+    await load(page, 'index.html');
+    await diveReady(page);
+    const t0 = await diveT(page);
+    await page.mouse.move(720, 450);
+    for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 240); await page.waitForTimeout(40); }
+    await page.waitForTimeout(1500);
+    const t1 = await diveT(page);
+    assert.ok(t1 - t0 > 0.6, `T ${t0} -> ${t1}`);
+    assert.notEqual(norm(await page.textContent('.dive__next-title')), 'Infinity Pool');
+    assert.ok(await page.evaluate(() => scrollY) > 0, 'page scrolled too (wheel is never cancelled)');
+    assert.equal(await page.$eval('.dive__hint', (h) => getComputedStyle(h).opacity), '0', 'scroll hint fades away');
+    for (let i = 0; i < 20; i++) { await page.mouse.wheel(0, 240); await page.waitForTimeout(30); }
+    await page.waitForFunction(() => document.getElementById('about').getBoundingClientRect().top < 120, null, { timeout: 5000 });
+    await page.waitForFunction(() => document.querySelector('.dive').dataset.running === '0', null, { timeout: 5000 });
+    // back up: rendering resumes
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await page.waitForFunction(() => document.querySelector('.dive').dataset.running === '1', null, { timeout: 5000 });
+    assert.deepEqual(page.errors, []);
+    await page.close();
+  });
+
+  await test('Reduced motion: no drift; Space pauses and resumes the drift', async () => {
+    const rm = await newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    await load(rm, 'index.html');
+    await diveReady(rm);
+    const a = await diveT(rm); await rm.waitForTimeout(1100); const b = await diveT(rm);
+    assert.equal(a, b, 'reduced motion: T must not drift');
+    assert.deepEqual(rm.errors, []);
+    await rm.close();
+
+    const page = await newPage({ viewport: { width: 1440, height: 900 } });
+    await load(page, 'index.html');
+    await diveReady(page);
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(2600);
+    const p0 = await diveT(page); await page.waitForTimeout(1000); const p1 = await diveT(page);
+    assert.ok(Math.abs(p1 - p0) < 0.01, `paused, yet T moved ${p0} -> ${p1}`);
+    assert.equal(await page.evaluate(() => scrollY), 0, 'Space does not scroll the page while it pauses the dive');
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(1500);
+    assert.ok((await diveT(page)) > p1 + 0.03, 'Space resumes the drift');
+    // ArrowDown pushes inward
+    const k0 = await diveT(page);
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(800);
+    assert.ok((await diveT(page)) - k0 > 0.3, 'ArrowDown pushes');
+    assert.deepEqual(page.errors, []);
+    await page.close();
+  });
+
+  await test('Clicking the Next card pushes the dive', async () => {
+    const page = await newPage({ viewport: { width: 1440, height: 900 } });
+    await load(page, 'index.html');
+    await diveReady(page);
+    await page.waitForTimeout(1700); // UI has risen in
+    const t0 = await diveT(page);
+    await page.click('.dive__card--next');
+    await page.waitForTimeout(700);
+    assert.ok((await diveT(page)) - t0 > 0.4);
+    await page.close();
+  });
+
+  await test('At 390px the cards span the width, ruler and scroll hint are hidden, wordmark centred', async () => {
+    const page = await newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
+    await load(page, 'index.html');
+    await diveReady(page);
+    const c1 = await page.locator('.dive__card--next').boundingBox();
+    const c2 = await page.locator('.dive__card--height').boundingBox();
+    assert.ok(Math.abs(c1.x - 20) < 1.5, 'left inset ' + c1.x);
+    assert.ok(Math.abs(c2.x + c2.width - 370) < 1.5, 'right inset ' + (c2.x + c2.width));
+    assert.ok(Math.abs(c2.x - (c1.x + c1.width) - 10) < 1.5, '10px apart');
+    assert.equal(await page.locator('.dive__ruler').isVisible(), false);
+    assert.equal(await page.locator('.dive__hint').isVisible(), false);
+    assert.equal(await page.locator('.dive__next-arrow').isVisible(), false);
+    const tb = await page.locator('.dive__next-thumb').boundingBox();
+    assert.deepEqual([Math.round(tb.width), Math.round(tb.height)], [64, 52]);
+    const wm = await page.locator('.site-header .nav > .wordmark').boundingBox();
+    assert.ok(Math.abs(wm.x + wm.width / 2 - 195) < 2, 'wordmark centred');
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    assert.ok(over <= 0, 'no sideways scroll');
+    // the canvas is capped at DPR 2
+    assert.equal(await page.$eval('.dive__canvas', (c) => c.width), 780);
+    assert.deepEqual(page.errors, []);
+    await page.close();
+  });
+
+  await test('Pictures failing: static fallback and the loader is gone within 6 s', async () => {
+    const page = await newPage({ viewport: { width: 1440, height: 900 }, failImages: true });
+    const t0 = Date.now();
+    await load(page, 'index.html');
+    await page.waitForFunction(() => document.querySelector('.dive').dataset.state === 'fallback', null, { timeout: 6000 });
+    await page.waitForFunction(() => { const l = document.querySelector('.dive__loader'); return getComputedStyle(l).visibility === 'hidden'; }, null, { timeout: 6000 });
+    assert.ok(Date.now() - t0 < 6500, 'loader gone after ' + (Date.now() - t0) + ' ms');
+    assert.ok(await page.locator('.dive__fallback').isVisible());
+    assert.equal(norm(await page.textContent('.dive__headline')), 'Building the Skyline');
+    const real = page.errors.filter((e) => !/Failed to load resource|ERR_FAILED/.test(e));
+    assert.deepEqual(real, []);
     await page.close();
   });
 };

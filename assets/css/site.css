@@ -209,27 +209,7 @@ body:has(.dive) .site-header:not(.is-solid) {
 @keyframes sheet-in { from { opacity: 0; } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(16px); } }
 
-/* ==========================================================================
-   Hero placeholder (Task 2 replaces this with the dive)
-   ========================================================================== */
-.dive {
-  position: relative; min-height: 100svh; display: grid; align-items: end; overflow: hidden; background: var(--night); color: var(--on-dark);
-}
-.dive__still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.dive::after {
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(90deg, rgba(13, 20, 32, .55) 0%, rgba(13, 20, 32, 0) 55%), linear-gradient(180deg, rgba(13, 20, 32, .55) 0%, rgba(13, 20, 32, 0) 30%, rgba(13, 20, 32, .1) 55%, rgba(13, 20, 32, .85) 100%);
-}
-.dive__copy { text-shadow: 0 2px 24px rgba(13, 20, 32, .45); position: relative; z-index: 1; padding-block: 0 clamp(48px, 10vh, 110px); }
-.dive__chapter { font: 600 .78rem/1 var(--font-body); letter-spacing: .28em; text-transform: uppercase; color: var(--sun); }
-.dive__title { margin-top: 18px; font: 400 clamp(3rem, 1.6rem + 7vw, 7.5rem)/.95 var(--font-display); }
-.dive__title span { display: block; }
-.dive__title span + span { padding-left: .6em; }
-.dive__hint {
-  margin-top: 28px; display: inline-flex; align-items: center; gap: .8em;
-  font: 600 .72rem/1 var(--font-body); letter-spacing: .3em; text-transform: uppercase; color: var(--on-dark-soft);
-}
-.dive__hint::before { content: ""; width: 1px; height: 36px; background: linear-gradient(var(--sun), transparent); }
+/* The Home hero (the endless zoom dive) is styled in dive.css. */
 
 /* ==========================================================================
    Sections

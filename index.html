@@ -16,8 +16,10 @@
   <link rel="preload" href="/assets/fonts/marcellus-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/site.css?v=20261130">
+  <link rel="stylesheet" href="/assets/css/dive.css?v=20261130">
   <script type="module" src="/assets/js/verticals.js?v=20261130"></script>
   <script type="module" src="/assets/js/site.js?v=20261130"></script>
+  <script type="module" src="/assets/js/dive.js?v=20261130"></script>
 </head>
 <body>
   <svg class="sr-only" aria-hidden="true" focusable="false">
@@ -73,12 +75,39 @@
   </header>
 
   <main id="main">
-    <section class="dive" id="top" aria-label="Sahan Group">
-      <img class="dive__still" src="/assets/img/hero-skydeck.webp" srcset="/assets/img/hero-skydeck-1200.webp 1200w, /assets/img/hero-skydeck.webp 2400w" sizes="100vw" alt="A rooftop garden terrace above a green Sri Lankan town at dusk" width="2400" height="1350" fetchpriority="high">
-      <div class="wrap dive__copy">
-        <p class="dive__chapter">01 · The City</p>
-        <h1 class="dive__title"><span>Building</span> <span>the Skyline</span></h1>
-        <p class="dive__hint">Scroll to dive in</p>
+    <section class="dive" id="top" aria-label="Sahan Group" data-state="loading">
+      <div class="dive__pin">
+        <div class="dive__fallback" aria-hidden="true"><img class="dive__fallback-img" alt="" hidden></div>
+        <canvas class="dive__canvas" aria-hidden="true"></canvas>
+        <div class="dive__shade" aria-hidden="true"></div>
+        <div class="dive__story">
+          <p class="dive__label"><span class="dive__label-text">01 · The City</span></p>
+          <h1 class="dive__headline"><span class="dive__row"><span class="dive__line">Building</span></span> <span class="dive__row"><span class="dive__line">the Skyline</span></span></h1>
+        </div>
+        <div class="dive__cards">
+          <button class="dive__card dive__card--next" type="button">
+            <img class="dive__next-thumb" src="https://images.higgs.ai/?default=1&amp;output=webp&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_103409_1673393f-ca7b-43a8-9cc5-d94b67b36524.f72ce73207e157336b216f5620f437129ee5502d0bc4f8f82c28ac20f49ba471.png&amp;w=512&amp;q=72" alt="" width="96" height="74">
+            <span class="dive__next-text">
+              <span class="dive__next-kicker">Next</span>
+              <span class="dive__next-title">Infinity Pool</span>
+              <span class="dive__next-line">Heated, 25 m, level 52</span>
+            </span>
+            <span class="dive__next-arrow" aria-hidden="true"><svg class="ico" focusable="false"><use href="#i-arrow"/></svg></span>
+          </button>
+          <div class="dive__card dive__card--height">
+            <p class="dive__height"><span class="dive__height-num">234</span><span class="dive__height-unit">m</span></p>
+            <p class="dive__height-label">above sea level</p>
+          </div>
+        </div>
+        <div class="dive__ruler" aria-hidden="true">
+          <span class="dive__ruler-mark">0 m</span><span class="dive__ruler-mark">60 m</span><span class="dive__ruler-mark">120 m</span><span class="dive__ruler-mark">180 m</span><span class="dive__ruler-mark">240 m</span>
+          <span class="dive__ruler-dot"></span>
+        </div>
+        <p class="dive__hint"><span class="dive__mouse" aria-hidden="true"></span>Scroll to dive in</p>
+        <div class="dive__loader" role="progressbar" aria-label="Loading pictures" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span class="dive__loader-word">SAHAN</span>
+          <span class="dive__loader-bar"><span class="dive__loader-fill"></span></span>
+        </div>
       </div>
     </section>
 
