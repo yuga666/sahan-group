@@ -118,13 +118,6 @@ export function focusIndex(T) {
 /** The picture the dive reaches next (first card). */
 export const nextIndex = (T) => wrapIndex(focusIndex(T) + 1);
 
-/** Chapter of a 0-based picture index; chapters use 1-based from/to. */
-export function chapterIndex(i, chapters) {
-  const n = wrapIndex(i) + 1;
-  const c = chapters.findIndex((ch) => n >= ch.from && n <= ch.to);
-  return c < 0 ? 0 : c;
-}
-
 /** Height above sea level at T, easing smoothly between picture k and k+1. */
 export function heightAt(T, heights) {
   const { k, f } = splitT(T);

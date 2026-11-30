@@ -187,8 +187,8 @@ module.exports = async function ({ BASE, read, test, newPage }) {
   });
 
   await test('static: cache-bust and CSP form-action stay intact', async () => {
-    assert.match(read('careers.html'), /careers\.css\?v=20261130/);
-    assert.match(read('careers.html'), /careers\.js\?v=20261130/);
+    assert.match(read('careers.html'), /careers\.css\?v=20261201/);
+    assert.match(read('careers.html'), /careers\.js\?v=20261201/);
     assert.match(read('netlify.toml'), /form-action 'self' mailto:/);
   });
 };

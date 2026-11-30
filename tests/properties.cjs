@@ -64,9 +64,9 @@ module.exports = async function ({ BASE, read, test, newPage }) {
     for (const id of ['layouts', 'location', 'specification', 'enquire', 'portfolio'])
       assert.equal(await page.locator('main section#' + id).count(), 1, '#' + id);
     const html = read('properties.html');
-    assert.ok(html.includes('/assets/css/properties.css?v=20261130'), 'properties.css cache-busted');
-    assert.ok(html.includes('/assets/js/avora.js?v=20261130'), 'avora.js cache-busted');
-    assert.ok(html.includes('/assets/js/properties.js?v=20261130'), 'properties.js cache-busted');
+    assert.ok(html.includes('/assets/css/properties.css?v=20261201'), 'properties.css cache-busted');
+    assert.ok(html.includes('/assets/js/avora.js?v=20261201'), 'avora.js cache-busted');
+    assert.ok(html.includes('/assets/js/properties.js?v=20261201'), 'properties.js cache-busted');
     await page.close();
   });
 
@@ -101,7 +101,7 @@ module.exports = async function ({ BASE, read, test, newPage }) {
     const page = await newPage({ viewport: { width: 1440, height: 900 } });
     await load(page);
     const r = await page.evaluate(async () => {
-      const { walkState } = await import('/assets/js/avora.js?v=20261130');
+      const { walkState } = await import('/assets/js/avora.js?v=20261201');
       const out = { mono: true, range: true, index: true, ends: [] };
       for (const [n, gap, focus] of [[10, 1100, 520], [2, 760, 180], [5, 900, 0]]) {
         let last = -Infinity;

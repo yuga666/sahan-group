@@ -8,13 +8,6 @@ export function pictureUrl(file, w) {
   return PROXY + encodeURIComponent(ORIGIN + file) + '&w=' + w + '&q=' + QUALITY[w];
 }
 
-export const CHAPTERS = [
-  { label: '01 · The City',  lines: ['Building', 'the Skyline'],     from: 1,  to: 17 },
-  { label: '02 · The Hills', lines: ['Rooted in', 'the Land'],        from: 18, to: 21 },
-  { label: '03 · The Home',  lines: ['Every Door', 'Stands Open'],    from: 22, to: 28 },
-  { label: '04 · The Shore', lines: ['Where Life', 'Comes Together'], from: 29, to: 33 },
-];
-
 /* water: { top, half, widen } as fractions — see docs/HERO-SPEC.md §2 "Still water breathes". */
 export const PICTURES = [
   { file: 'hf_20261127_103446_39e5a1bc-2fa3-48d5-aca2-a97e1a815f3c.c4e94cc146d2bd7587499732b90e3a48c6e6bf4eda81f4b94c1fbc11d1091133.png', title: 'Open Water', line: 'The city on the horizon', height: 3, water: { top: 0.59, half: 1.0, widen: 0.0 } },

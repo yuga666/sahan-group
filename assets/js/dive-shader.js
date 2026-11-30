@@ -1,7 +1,7 @@
 /* GLSL for the zoom dive. Every tuning number comes from dive-math.js, so the unit-tested values are the ones
    the GPU uses (tests/dive-math.test.mjs checks the source). Single pass: each pixel is taken from the one
    picture that shows there; only inside a soft edge are two blended. */
-import { EDGE, LOD_BIAS, SHARPEN_FROM, SHARPEN_GAIN, SHARPEN_MAX, WATER_AMP_PX, glsl as g } from './dive-math.js?v=20261130';
+import { EDGE, LOD_BIAS, SHARPEN_FROM, SHARPEN_GAIN, SHARPEN_MAX, WATER_AMP_PX, glsl as g } from './dive-math.js?v=20261201';
 
 export const VERT = `#version 300 es
 void main() {

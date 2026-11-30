@@ -149,7 +149,9 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
       assert.equal(await logos.count(), 1, VERTICALS[i].id + ' logo count');
       assert.ok((await logos.getAttribute('alt')).length > 0, 'logo alt');
     }
-    assert.ok(!/five sectors/i.test(await page.textContent('body')), 'never say "five sectors"');
+    // the hero intro is the owner's own line (1 Dec); everywhere else the group is not capped at five
+    const rest = await page.evaluate(() => [...document.querySelectorAll('body > :not(main), main > :not(.dive)')].map((e) => e.textContent).join(' '));
+    assert.ok(!/five sectors/i.test(rest), 'never say "five sectors" outside the hero intro');
     assert.deepEqual(page.errors, []);
     await page.close();
   });
@@ -301,10 +303,10 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     }
   });
 
-  await test('CSS and JS links are cache-busted with ?v=20261130; old styles.css / main.js are not used by the site', async () => {
+  await test('CSS and JS links are cache-busted with ?v=20261201; old styles.css / main.js are not used by the site', async () => {
     for (const p of PAGES) {
       const t = read(p);
-      for (const m of t.matchAll(/(?:href|src)="([^"]+\.(?:css|js)[^"]*)"/g)) assert.match(m[1], /\?v=20261130$/, p + ' ' + m[1]);
+      for (const m of t.matchAll(/(?:href|src)="([^"]+\.(?:css|js)[^"]*)"/g)) assert.match(m[1], /\?v=20261201$/, p + ' ' + m[1]);
       assert.ok(!/styles\.css|main\.js/.test(t), p + ' still uses old assets');
     }
     assert.ok(!exists('assets/js/main.js'), 'main.js deleted');
@@ -413,7 +415,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     await load(page, 'index.html');
     const dive = page.locator('section.dive#top[aria-label="Sahan Group"]');
     assert.equal(await dive.count(), 1);
-    assert.match(norm(await dive.textContent()), /Building the Skyline/);
+    assert.match(norm(await dive.textContent()), /25 years of proven trust\./);
     assert.deepEqual(await page.$$eval('main > section[id]', (s) => s.map((x) => x.id)), ['top', 'about', 'verticals', 'contact']);
     const m = await page.evaluate(() => {
       const d = document.querySelector('.dive'), pin = d.querySelector('.dive__pin');
@@ -443,9 +445,12 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     await diveReady(page);
     assert.ok(await page.$eval('.dive__canvas', (c) => c.getContext('webgl2') instanceof WebGL2RenderingContext), 'webgl2');
     await page.waitForFunction(() => { const l = document.querySelector('.dive__loader'); return !l || getComputedStyle(l).visibility === 'hidden' || l.hidden; }, null, { timeout: 3000 });
-    assert.equal(norm(await page.textContent('.dive__label')), '01 · The City');
-    assert.equal(norm(await page.textContent('.dive__headline')), 'Building the Skyline');
-    assert.equal(await page.locator('.dive__headline .dive__line').count(), 2);
+    // fixed Sahan intro (owner request 1 Dec): no changing chapter headline
+    assert.deepEqual(await page.$$eval('.dive__meta span', (s) => s.map((x) => x.textContent.trim())), ['Est. 2001 · Gampaha', 'Sahan Group · Sri Lanka']);
+    assert.equal(norm(await page.textContent('h1.dive__headline')), '25 years of proven trust.');
+    assert.deepEqual(await page.$$eval('.dive__sectors li', (l) => l.map((x) => x.textContent.trim())), ['Real estate', 'Hospitality', 'F&B', 'Financial services', 'Logistics']);
+    assert.equal(norm(await page.textContent('.dive__lede')), 'Five sectors, one group. A quarter-century of delivery behind every one.');
+    assert.equal(await page.locator('.dive__label, .dive__line').count(), 0, 'no chapter label or sliding lines');
     assert.equal(await page.locator('.dive__card, .dive__cards').count(), 0, 'no white cards over the hero (owner request 30 Nov)');
     assert.match(norm(await page.textContent('.dive__hint')), /scroll to dive in/i);
     assert.ok(await page.locator('.dive__ruler').isVisible(), 'ruler on desktop');
@@ -549,33 +554,16 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     await page.close();
   });
 
-  await test('Chapter change: past picture #18 the headline slides to "02 · The Hills / Rooted in the Land" ~0.8 s later', async () => {
+  await test('Hero intro stays put while diving past picture #18 (no chapter swap)', async () => {
     const page = await newPage({ viewport: { width: 1440, height: 900 } });
     await load(page, 'index.html');
     await diveReady(page);
-    // record when data-t first shows the crossing (round(T) = 17 -> PICTURES[17], spec #18) and when the label changes
-    await page.evaluate(() => {
-      const d = document.querySelector('.dive'), label = d.querySelector('.dive__label-text');
-      window.__chapterLog = {};
-      new MutationObserver(() => { if (!window.__chapterLog.cross && parseFloat(d.dataset.t) >= 16.5) window.__chapterLog.cross = performance.now(); })
-        .observe(d, { attributes: true, attributeFilter: ['data-t'] });
-      new MutationObserver(() => { if (!window.__chapterLog.label) window.__chapterLog.label = performance.now(); })
-        .observe(label, { childList: true, characterData: true, subtree: true });
-    });
-    // synthetic wheel events push the dive without scrolling the page
-    while ((await diveT(page)) < 15.6) {
+    while ((await diveT(page)) < 18) {
       await page.evaluate(() => { for (let i = 0; i < 3; i++) window.dispatchEvent(new WheelEvent('wheel', { deltaY: 240 })); });
       await page.waitForTimeout(120);
     }
-    assert.equal(norm(await page.textContent('.dive__label')), '01 · The City', 'not before the crossing');
-    await page.waitForFunction(() => window.__chapterLog.cross && window.__chapterLog.label, null, { timeout: 8000 });
     await page.waitForTimeout(1200);
-    assert.equal(norm(await page.textContent('.dive__label')), '02 · The Hills');
-    assert.equal(norm(await page.textContent('.dive__headline')), 'Rooted in the Land');
-    const log = await page.evaluate(() => window.__chapterLog);
-    const lag = log.label - log.cross;
-    // the text swaps 820 ms after the chapter changes; data-t is written every 250 ms, so allow for that
-    assert.ok(lag > 450 && lag < 1500, 'label swapped ' + Math.round(lag) + ' ms after data-t crossed');
+    assert.equal(norm(await page.textContent('h1.dive__headline')), '25 years of proven trust.');
     assert.deepEqual(page.errors, []);
     await page.close();
   });
@@ -597,7 +585,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     await page.waitForFunction(() => { const l = document.querySelector('.dive__loader'); return getComputedStyle(l).visibility === 'hidden'; }, null, { timeout: 6000 });
     assert.ok(Date.now() - t0 < 6500, 'loader gone after ' + (Date.now() - t0) + ' ms');
     assert.ok(await page.locator('.dive__fallback').isVisible());
-    assert.equal(norm(await page.textContent('.dive__headline')), 'Building the Skyline');
+    assert.equal(norm(await page.textContent('.dive__headline')), '25 years of proven trust.');
     const real = page.errors.filter((e) => !/Failed to load resource|ERR_FAILED/.test(e));
     assert.deepEqual(real, []);
     await page.close();

@@ -3,7 +3,7 @@
    Every number comes from docs/HERO-SPEC.md. */
 import assert from 'node:assert/strict';
 import * as M from '../assets/js/dive-math.js';
-import { PICTURES, CHAPTERS } from '../assets/js/dive-data.js';
+import { PICTURES } from '../assets/js/dive-data.js';
 let SH = {};
 try { SH = await import('../assets/js/dive-shader.js'); } catch (e) { /* the shader test reports it */ }
 
@@ -137,19 +137,6 @@ test('focusIndex: the picture filling most of the screen = nearest in zoom (roun
   assert.equal(M.nextIndex(32.95), 1);
   assert.equal(M.focusIndex(-0.9), 32);
   assert.equal(M.focusIndex(-0.01), 0);
-});
-
-test('chapterIndex maps 0-based pictures to the 1-based chapter ranges', () => {
-  assert.equal(M.chapterIndex(0, CHAPTERS), 0);
-  assert.equal(M.chapterIndex(4, CHAPTERS), 0);
-  assert.equal(M.chapterIndex(16, CHAPTERS), 0);  // picture #17
-  assert.equal(M.chapterIndex(17, CHAPTERS), 1);  // picture #18
-  assert.equal(M.chapterIndex(20, CHAPTERS), 1);  // #21 The Villa
-  assert.equal(M.chapterIndex(21, CHAPTERS), 2);
-  assert.equal(M.chapterIndex(27, CHAPTERS), 2);
-  assert.equal(M.chapterIndex(28, CHAPTERS), 3);
-  assert.equal(M.chapterIndex(32, CHAPTERS), 3);
-  assert.equal(CHAPTERS[M.chapterIndex(4, CHAPTERS)].label, '01 · The City');
 });
 
 test('heightAt eases smoothly between two pictures', () => {

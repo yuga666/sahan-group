@@ -63,12 +63,10 @@ from top rgba(8,14,26,.42) → transparent at 24% height; from bottom rgba(6,10,
   clamp(18px, 3vw, 52px); hover: 1px white underline grows from the left in .5s and leaves to the right.
 - Wordmark top centre: "SAHAN" Marcellus clamp(30px, 3.1vw, 46px) letter-spacing .2em; under it "GROUP" Poppins
   10px/600 letter-spacing .42em.
-- Chapter label + headline bottom-left (left 4.2vw, bottom clamp(26px, 5.4vh, 56px)): 28px hairline + label
-  Poppins 12px/600 uppercase letter-spacing .28em; 14px below, headline Poppins 700 clamp(44px, 6.1vw, 104px),
-  line-height .98, letter-spacing -.035em, two lines, text-shadow 0 2px 30px rgba(0,0,0,.22).
-- Headline changes only when the chapter changes: each line slides up out of its own clipped row (.8s,
-  cubic-bezier(.77,0,.18,1), second line 60ms later) while the label fades out; .82s later the new lines slide
-  up into place from below and the label fades back in.
+- Fixed Sahan intro bottom-left (owner request 1 Dec; replaces the chapter headline, which no longer changes):
+  "EST. 2001 · GAMPAHA" (sun, 28px hairline) and "SAHAN GROUP · SRI LANKA", h1 "25 years of / proven trust."
+  (second line sun), five sector pills (Real estate, Hospitality, F&B, Financial services, Logistics) and the
+  lede "Five sectors, one group. A quarter-century of delivery behind every one." The copy is the owner's own.
 - (REMOVED 30 Nov at the owner's request — no cards over the hero.) Was: Two white cards bottom-right (right 4.2vw, same bottom, 16px apart), radius 20px, text #121418, shadow
   0 20px 50px -18px rgba(0,0,0,.45), lift 4px on hover. Card one (min-width 270px) names the picture the dive
   reaches next: 96×74 thumbnail radius 13px, "NEXT" (10px/600, .22em, #9aa1ad), title (15px/600), one line

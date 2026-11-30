@@ -4,21 +4,20 @@
 
    Indexing: PICTURES is 0-based; T = k + f draws PICTURES[k] full screen (enlarged 2^f), PICTURES[k+1] over its
    middle at half that size and PICTURES[k+2] at a quarter. T opens at 4.1 = PICTURES[4], spec picture #5
-   "The Crown"; the spec's 1-based chapter ranges are mapped in dive-math.chapterIndex.
+   "The Crown". The text over the hero is a fixed Sahan intro in index.html (no chapter swaps).
 
    Read-only test hook: the section carries data-state (loading | ready | fallback), data-t (T, a few times a
    second) and data-running (1 while the render loop runs). Nothing on window.
    ========================================================================== */
-import { PICTURES, CHAPTERS, pictureUrl } from './dive-data.js?v=20261130';
-import * as M from './dive-math.js?v=20261130';
-import { VERT, FRAG } from './dive-shader.js?v=20261130';
+import { PICTURES, pictureUrl } from './dive-data.js?v=20261201';
+import * as M from './dive-math.js?v=20261201';
+import { VERT, FRAG } from './dive-shader.js?v=20261201';
 
 
 function init(root) {
   const $ = (s) => root.querySelector(s);
   const canvas = $('.dive__canvas');
   const ui = {
-    label: $('.dive__label'), labelText: $('.dive__label-text'), lines: [...root.querySelectorAll('.dive__line')],
     ruler: $('.dive__ruler'), dot: $('.dive__ruler-dot'),
     loader: $('.dive__loader'), fill: $('.dive__loader-fill'), fallbackImg: $('.dive__fallback-img'),
   };
@@ -38,41 +37,14 @@ function init(root) {
   let deltas = [], uploadedLastFrame = false; // refresh estimate (median of recent frames, upload frames left out)
   const setState = (s) => { if (root.dataset.state !== s) root.dataset.state = s; };
 
-  /* ---------- UI: chapter headline, height ruler ---------- */
-  let shownChapter = 0, wantChapter = 0, chapterBusy = false;
+  /* ---------- UI: height ruler ---------- */
   let hShown = PICTURES[4].height;
   let rulerH = 0, lastDot = '';
   const heights = PICTURES.map((p) => p.height);
-  const SLIDE = { duration: 800, easing: 'cubic-bezier(.77,0,.18,1)', fill: 'both' };
 
-  function setChapterText(c) {
-    ui.labelText.textContent = CHAPTERS[c].label;
-    ui.lines.forEach((l, i) => { l.textContent = CHAPTERS[c].lines[i] || ''; });
-    shownChapter = c;
-  }
-  function runChapter() {
-    if (chapterBusy || wantChapter === shownChapter) return;
-    const c = wantChapter;
-    if (reduced || typeof Element.prototype.animate !== 'function') { setChapterText(c); return; }
-    chapterBusy = true;
-    const cancel = (el) => el.getAnimations().forEach((a) => a.cancel());
-    ui.lines.forEach((l, i) => { cancel(l); l.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-110%)' }], { ...SLIDE, delay: i * 60 }); });
-    cancel(ui.label);
-    ui.label.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: 'ease', fill: 'both' });
-    setTimeout(() => {
-      setChapterText(c);
-      ui.lines.forEach((l, i) => { cancel(l); l.animate([{ transform: 'translateY(110%)' }, { transform: 'translateY(0)' }], { ...SLIDE, delay: i * 60 }); });
-      cancel(ui.label);
-      ui.label.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 150, easing: 'ease', fill: 'both' });
-      setTimeout(() => { chapterBusy = false; runChapter(); }, 880);
-    }, 820);
-  }
   function measure() { rulerH = ui.ruler.clientHeight; }
 
   function updateUI(dt, now) {
-    const focus = M.focusIndex(T);
-    const c = M.chapterIndex(focus, CHAPTERS);
-    if (c !== wantChapter) { wantChapter = c; runChapter(); }
     const target = M.heightAt(T, heights);
     hShown += (target - hShown) * (1 - Math.exp(-dt * 6));
     if (Math.abs(target - hShown) < 0.01) hShown = target;
