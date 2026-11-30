@@ -71,7 +71,7 @@ module.exports = async function ({ BASE, read, test, newPage }) {
     assert.equal(await hero.locator('a[href="#enquire"]').count(), 1, 'Register interest CTA');
     assert.equal(await hero.locator('a[href="#layouts"]').count(), 1, 'View layouts CTA');
     // "Step inside" closes the page (owner request 1 Dec)
-    const ids = await page.$$eval('main > section[id]', (s) => s.map((x) => x.id));
+    const ids = await page.$$eval('main > section', (s) => s.map((x) => x.id || '(no id)'));
     assert.equal(ids[ids.length - 1], 'walk', 'walk is last: ' + ids.join(','));
     for (const id of ['layouts', 'location', 'enquire', 'portfolio'])
       assert.equal(await page.locator('main section#' + id).count(), 1, '#' + id);

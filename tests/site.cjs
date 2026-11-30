@@ -471,6 +471,9 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     await load(page, 'index.html');
     assert.ok(await page.locator('.dive__loader').isVisible(), 'loader shows while the 512 px pictures arrive');
     await diveReady(page);
+    // read T first: the dive drifts on while the checks below run, so a slow machine would overshoot
+    const t = await diveT(page);
+    assert.ok(t >= 4.1 && t < 4.6, 'opens at T = 4.1, got ' + t);
     assert.ok(await page.$eval('.dive__canvas', (c) => c.getContext('webgl2') instanceof WebGL2RenderingContext), 'webgl2');
     await page.waitForFunction(() => { const l = document.querySelector('.dive__loader'); return !l || getComputedStyle(l).visibility === 'hidden' || l.hidden; }, null, { timeout: 3000 });
     // fixed Sahan intro (owner request 1 Dec): no changing chapter headline
@@ -488,8 +491,6 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     assert.equal(await page.locator('.dive__card, .dive__cards').count(), 0, 'no white cards over the hero (owner request 30 Nov)');
     assert.match(norm(await page.textContent('.dive__hint')), /scroll to dive in/i);
     assert.ok(await page.locator('.dive__ruler').isVisible(), 'ruler on desktop');
-    const t = await diveT(page);
-    assert.ok(t >= 4.1 && t < 4.6, 'opens at T = 4.1, got ' + t);
     // the canvas really draws a picture (not the #0d1420 loading background)
     const [r, g, b] = await pixel(page, 720, 450);
     assert.ok(Math.abs(r - 13) + Math.abs(g - 20) + Math.abs(b - 32) > 30, 'centre pixel is still the night background: ' + [r, g, b]);
