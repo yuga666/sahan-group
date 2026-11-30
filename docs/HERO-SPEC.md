@@ -69,7 +69,7 @@ from top rgba(8,14,26,.42) → transparent at 24% height; from bottom rgba(6,10,
 - Headline changes only when the chapter changes: each line slides up out of its own clipped row (.8s,
   cubic-bezier(.77,0,.18,1), second line 60ms later) while the label fades out; .82s later the new lines slide
   up into place from below and the label fades back in.
-- Two white cards bottom-right (right 4.2vw, same bottom, 16px apart), radius 20px, text #121418, shadow
+- (REMOVED 30 Nov at the owner's request — no cards over the hero.) Was: Two white cards bottom-right (right 4.2vw, same bottom, 16px apart), radius 20px, text #121418, shadow
   0 20px 50px -18px rgba(0,0,0,.45), lift 4px on hover. Card one (min-width 270px) names the picture the dive
   reaches next: 96×74 thumbnail radius 13px, "NEXT" (10px/600, .22em, #9aa1ad), title (15px/600), one line
   (11px, #6b7280), 24px black round arrow button top right that nudges 3px on hover; title/line swap with a quick

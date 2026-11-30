@@ -425,7 +425,18 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     await page.close();
   });
 
-  await test('Dive: WebGL 2 canvas draws the pictures, loader goes, opening copy and cards are right', async () => {
+  await test('About sits on a dark band with a white heading (owner request 30 Nov)', async () => {
+    const page = await newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    await load(page, 'index.html');
+    const [color, bg] = await page.$eval('#about-title', (h) => [getComputedStyle(h).color, getComputedStyle(h.closest('#about')).backgroundColor]);
+    assert.equal(color, 'rgb(255, 255, 255)');
+    const [r, g, b] = bg.match(/\d+/g).map(Number);
+    assert.ok(r + g + b < 150, 'About background is dark, got ' + bg);
+    assert.deepEqual(page.errors, []);
+    await page.close();
+  });
+
+  await test('Dive: WebGL 2 canvas draws the pictures, loader goes, opening copy is right and there are no cards', async () => {
     const page = await newPage({ viewport: { width: 1440, height: 900 } });
     await load(page, 'index.html');
     assert.ok(await page.locator('.dive__loader').isVisible(), 'loader shows while the 512 px pictures arrive');
@@ -435,12 +446,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     assert.equal(norm(await page.textContent('.dive__label')), '01 · The City');
     assert.equal(norm(await page.textContent('.dive__headline')), 'Building the Skyline');
     assert.equal(await page.locator('.dive__headline .dive__line').count(), 2);
-    assert.equal(norm(await page.textContent('.dive__next-title')), 'Infinity Pool');
-    assert.equal(norm(await page.textContent('.dive__next-line')), 'Still water, golden light');
-    assert.equal(await page.getAttribute('.dive__next-thumb', 'src'), pictureUrl(PICTURES[5].file, 512));
-    const h = parseInt(await page.textContent('.dive__height-num'), 10);
-    assert.ok(h >= 225 && h <= 234, 'height ' + h);
-    assert.match(norm(await page.textContent('.dive__card--height')), /above sea level/);
+    assert.equal(await page.locator('.dive__card, .dive__cards').count(), 0, 'no white cards over the hero (owner request 30 Nov)');
     assert.match(norm(await page.textContent('.dive__hint')), /scroll to dive in/i);
     assert.ok(await page.locator('.dive__ruler').isVisible(), 'ruler on desktop');
     const t = await diveT(page);
@@ -468,7 +474,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     await other.close();
   });
 
-  await test('Wheel dives in (T rises, Next card changes) and the page still scrolls on to #about', async () => {
+  await test('Wheel dives in (T rises) and the page still scrolls on to #about', async () => {
     const page = await newPage({ viewport: { width: 1440, height: 900 } });
     await load(page, 'index.html');
     await diveReady(page);
@@ -478,7 +484,6 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     await page.waitForTimeout(1500);
     const t1 = await diveT(page);
     assert.ok(t1 - t0 > 0.6, `T ${t0} -> ${t1}`);
-    assert.notEqual(norm(await page.textContent('.dive__next-title')), 'Infinity Pool');
     assert.ok(await page.evaluate(() => scrollY) > 0, 'page scrolled too (wheel is never cancelled)');
     assert.equal(await page.$eval('.dive__hint', (h) => getComputedStyle(h).opacity), '0', 'scroll hint fades away');
     for (let i = 0; i < 20; i++) { await page.mouse.wheel(0, 240); await page.waitForTimeout(30); }
@@ -520,48 +525,20 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     await page.close();
   });
 
-  await test('Clicking the Next card pushes the dive', async () => {
-    const page = await newPage({ viewport: { width: 1440, height: 900 } });
-    await load(page, 'index.html');
-    await diveReady(page);
-    await page.waitForTimeout(1700); // UI has risen in
-    const t0 = await diveT(page);
-    await page.click('.dive__card--next');
-    await page.waitForTimeout(700);
-    assert.ok((await diveT(page)) - t0 > 0.4);
-    await page.close();
-  });
-
-  await test('At 1024x768 the scroll hint is hidden and cannot overlap the cards', async () => {
+  await test('At 1024x768 the scroll hint is hidden', async () => {
     const page = await newPage({ viewport: { width: 1024, height: 768 } });
     await load(page, 'index.html');
     await diveReady(page);
-    const hint = await page.locator('.dive__hint').boundingBox();
-    if (hint && await page.locator('.dive__hint').isVisible()) {
-      for (const sel of ['.dive__card--next', '.dive__card--height']) {
-        const c = await page.locator(sel).boundingBox();
-        const hit = hint.x < c.x + c.width && hint.x + hint.width > c.x && hint.y < c.y + c.height && hint.y + hint.height > c.y;
-        assert.ok(!hit, 'scroll hint overlaps ' + sel);
-      }
-    }
     assert.equal(await page.locator('.dive__hint').isVisible(), false, 'hint hidden below 1200px');
     await page.close();
   });
 
-  await test('At 390px the cards span the width, ruler and scroll hint are hidden, wordmark centred', async () => {
+  await test('At 390px the ruler and scroll hint are hidden, wordmark centred', async () => {
     const page = await newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
     await load(page, 'index.html');
     await diveReady(page);
-    const c1 = await page.locator('.dive__card--next').boundingBox();
-    const c2 = await page.locator('.dive__card--height').boundingBox();
-    assert.ok(Math.abs(c1.x - 20) < 1.5, 'left inset ' + c1.x);
-    assert.ok(Math.abs(c2.x + c2.width - 370) < 1.5, 'right inset ' + (c2.x + c2.width));
-    assert.ok(Math.abs(c2.x - (c1.x + c1.width) - 10) < 1.5, '10px apart');
     assert.equal(await page.locator('.dive__ruler').isVisible(), false);
     assert.equal(await page.locator('.dive__hint').isVisible(), false);
-    assert.equal(await page.locator('.dive__next-arrow').isVisible(), false);
-    const tb = await page.locator('.dive__next-thumb').boundingBox();
-    assert.deepEqual([Math.round(tb.width), Math.round(tb.height)], [64, 52]);
     const wm = await page.locator('.site-header .nav > .wordmark').boundingBox();
     assert.ok(Math.abs(wm.x + wm.width / 2 - 195) < 2, 'wordmark centred');
     const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);

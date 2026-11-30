@@ -19,8 +19,7 @@ function init(root) {
   const canvas = $('.dive__canvas');
   const ui = {
     label: $('.dive__label'), labelText: $('.dive__label-text'), lines: [...root.querySelectorAll('.dive__line')],
-    next: $('.dive__card--next'), thumb: $('.dive__next-thumb'), nextTitle: $('.dive__next-title'), nextLine: $('.dive__next-line'),
-    heightNum: $('.dive__height-num'), ruler: $('.dive__ruler'), dot: $('.dive__ruler-dot'),
+    ruler: $('.dive__ruler'), dot: $('.dive__ruler-dot'),
     loader: $('.dive__loader'), fill: $('.dive__loader-fill'), fallbackImg: $('.dive__fallback-img'),
   };
   const reducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -39,10 +38,9 @@ function init(root) {
   let deltas = [], uploadedLastFrame = false; // refresh estimate (median of recent frames, upload frames left out)
   const setState = (s) => { if (root.dataset.state !== s) root.dataset.state = s; };
 
-  /* ---------- UI: chapter, next card, height ---------- */
+  /* ---------- UI: chapter headline, height ruler ---------- */
   let shownChapter = 0, wantChapter = 0, chapterBusy = false;
-  let shownNext = -1, nextTimer = 0;
-  let hShown = PICTURES[4].height, hText = '';
+  let hShown = PICTURES[4].height;
   let rulerH = 0, lastDot = '';
   const heights = PICTURES.map((p) => p.height);
   const SLIDE = { duration: 800, easing: 'cubic-bezier(.77,0,.18,1)', fill: 'both' };
@@ -69,34 +67,15 @@ function init(root) {
       setTimeout(() => { chapterBusy = false; runChapter(); }, 880);
     }, 820);
   }
-  function showNext(i, quick) {
-    shownNext = i;
-    const p = PICTURES[i];
-    const apply = () => {
-      ui.thumb.src = pictureUrl(p.file, 512);
-      ui.nextTitle.textContent = p.title;
-      ui.nextLine.textContent = p.line;
-      ui.next.setAttribute('aria-label', `Next: ${p.title}, ${p.line}. Dive on`);
-      ui.next.classList.remove('is-swapping');
-    };
-    clearTimeout(nextTimer);
-    if (quick || reduced) { apply(); return; }
-    ui.next.classList.add('is-swapping');
-    nextTimer = setTimeout(apply, 180);
-  }
   function measure() { rulerH = ui.ruler.clientHeight; }
 
   function updateUI(dt, now) {
     const focus = M.focusIndex(T);
     const c = M.chapterIndex(focus, CHAPTERS);
     if (c !== wantChapter) { wantChapter = c; runChapter(); }
-    const n = M.wrapIndex(focus + 1);
-    if (n !== shownNext) showNext(n, false);
     const target = M.heightAt(T, heights);
     hShown += (target - hShown) * (1 - Math.exp(-dt * 6));
     if (Math.abs(target - hShown) < 0.01) hShown = target;
-    const txt = String(Math.round(hShown));
-    if (txt !== hText) { hText = txt; ui.heightNum.textContent = txt; }
     const dotY = rulerH ? (-M.clamp(hShown / 240, 0, 1) * (rulerH - 1)).toFixed(1) : '';
     if (dotY !== lastDot) { lastDot = dotY; ui.dot.style.transform = `translate3d(0, ${dotY}px, 0)`; }
     if (now - lastT > 250) { lastT = now; root.dataset.t = T.toFixed(3); }
@@ -512,7 +491,6 @@ function init(root) {
       default:
     }
   });
-  ui.next.addEventListener('click', () => { if (live) nudge(M.CARD_PUSH); });
 
   /* ---------- in view? ---------- */
   if ('IntersectionObserver' in window) {
@@ -523,7 +501,6 @@ function init(root) {
   }
 
   /* ---------- go ---------- */
-  showNext(M.nextIndex(T), true);
   updateUI(0, performance.now());
   if (!prog) { failed = true; goFallback(); return; }
   load512();

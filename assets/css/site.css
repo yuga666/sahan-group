@@ -259,6 +259,22 @@ body:has(.dive) .site-header:not(.is-solid) {
 }
 
 /* ---------- Verticals ---------- */
+/* About on a dark band, white headings (owner request 30 Nov) */
+.about--dark {
+  background: radial-gradient(80% 60% at 0% 0%, rgba(240, 160, 75, .14), transparent 60%), var(--night-2);
+  color: var(--on-dark);
+}
+.about--dark .display, .about--dark .path__title, .about--dark .stat__num, .about--dark .about__text p.about__lead { color: #fff; }
+.about--dark .about__text p, .about--dark .stat__label { color: var(--on-dark-soft); }
+.about--dark .stat__num small { color: var(--sun); }
+.about--dark .stats, .about--dark .stat + .stat { border-color: rgba(255, 255, 255, .14); }
+.about--dark .about__photo--small { border-color: var(--night-2); }
+.about--dark .path__step { background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1); }
+.about--dark .path__step:hover { background: rgba(255, 255, 255, .1); }
+.about--dark .path__step .path__when { color: var(--lagoon-bright); }
+.about--dark .path__step .path__what { color: #fff; }
+.about--dark .path__step p { color: var(--on-dark-soft); }
+
 .verticals { overflow: hidden; background: radial-gradient(90% 60% at 100% 0%, rgba(240, 160, 75, .16), transparent 60%), radial-gradient(70% 50% at 0% 100%, rgba(89, 194, 182, .1), transparent 60%), var(--night); }
 .verticals__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2vw, 28px); }
 .verticals__grid > :first-child { grid-column: span 2; }
