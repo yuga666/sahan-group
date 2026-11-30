@@ -90,7 +90,7 @@ function watchErrors(page) {
     process.stdout.write(r.stdout + r.stderr);
     results.push([r.status === 0 ? 'PASS' : 'FAIL', 'dive-math unit tests']);
   }
-  for (const suite of ['site', 'properties', 'admin']) {
+  for (const suite of ['site', 'properties', 'careers', 'admin']) {
     if (only && only !== suite) continue;
     await require('./' + suite + '.cjs')(ctx);
   }
