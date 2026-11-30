@@ -80,12 +80,17 @@
   <main id="main">
     <!-- ======================= Hero ======================= -->
     <section class="avora-hero on-dark" id="avora" aria-labelledby="avora-title">
-      <div class="avora-hero__media">
-        <img class="avora-hero__img" src="/assets/img/avora-brochure/aerial-dusk.webp" srcset="/assets/img/avora-brochure/aerial-dusk-800.webp 800w, /assets/img/avora-brochure/aerial-dusk.webp 1600w" sizes="100vw" alt="AVORA Residences rising above the treetops of Gampaha at dusk, with its rooftop pool lit" width="1600" height="893" fetchpriority="high" data-parallax>
+      <div class="avora-hero__media slides" data-slides data-interval="6000" role="group" aria-roledescription="slideshow" aria-label="Photos of AVORA Residences">
+        <img class="slides__img is-active" src="/assets/img/avora-brochure/rooftop-terrace.webp" srcset="/assets/img/avora-brochure/rooftop-terrace-960.webp 960w, /assets/img/avora-brochure/rooftop-terrace.webp 1920w" sizes="100vw" alt="AVORA’s rooftop terrace at sunset: a long pool, white loungers and planted balconies above Gampaha" width="1920" height="1072" fetchpriority="high">
+        <img class="slides__img" src="/assets/img/avora-brochure/aerial-dusk.webp" srcset="/assets/img/avora-brochure/aerial-dusk-800.webp 800w, /assets/img/avora-brochure/aerial-dusk.webp 1600w" sizes="100vw" alt="AVORA Residences rising above the treetops of Gampaha at dusk, with its rooftop pool lit" width="1600" height="893" loading="lazy">
+        <img class="slides__img" src="/assets/img/avora-brochure/rooftop-pool.webp" srcset="/assets/img/avora-brochure/rooftop-pool-800.webp 800w, /assets/img/avora-brochure/rooftop-pool.webp 1600w" sizes="100vw" alt="The rooftop pool and sun deck at golden hour, edged with planting" width="1600" height="893" loading="lazy">
+        <img class="slides__img" src="/assets/img/avora-brochure/living-dining.webp" srcset="/assets/img/avora-brochure/living-dining-800.webp 800w, /assets/img/avora-brochure/living-dining.webp 1600w" sizes="100vw" alt="An open living and dining room with a long table, a chandelier and full-height windows" width="1600" height="894" loading="lazy">
+        <img class="slides__img" src="/assets/img/avora-brochure/skyline-panorama.webp" srcset="/assets/img/avora-brochure/skyline-panorama-800.webp 800w, /assets/img/avora-brochure/skyline-panorama.webp 1600w" sizes="100vw" alt="AVORA standing above a sea of green under a soft evening sky" width="1600" height="851" loading="lazy">
+        <img class="slides__img" src="/assets/img/avora-brochure/night-aerial.webp" srcset="/assets/img/avora-brochure/night-aerial-800.webp 800w, /assets/img/avora-brochure/night-aerial.webp 1600w" sizes="100vw" alt="AVORA lit up at night among the lights of Gampaha" width="1600" height="889" loading="lazy">
       </div>
       <div class="wrap avora-hero__inner">
         <p class="eyebrow avora-hero__eyebrow">A property by Sahan Group · Gampaha</p>
-        <h1 class="avora-hero__title" id="avora-title"><span class="avora-hero__name">AVORA</span> <span class="avora-hero__sub">Residences</span></h1>
+        <h1 class="avora-hero__title" id="avora-title"><img class="avora-hero__logo" src="/assets/img/avora/avora-logo-light.svg" alt="AVORA Residences" width="480" height="394"></h1>
         <p class="avora-hero__tagline">Away from the rush. <em>Close to what matters.</em></p>
         <ul class="chips" aria-label="Key facts">
           <li><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Gampaha</li>
@@ -228,12 +233,12 @@
             <h2 class="display reveal" id="details-title">Considered in <em>every detail</em>.</h2>
           </div>
           <ol class="finishes" data-stagger>
-            <li class="finish reveal"><h3>Flooring</h3><p>High-quality ceramic and porcelain tiles with 4" tile skirting.</p></li>
-            <li class="finish reveal"><h3>Kitchen</h3><p>Eco board high-gloss 2K cupboards, a quartz top and a stainless sink.</p></li>
-            <li class="finish reveal"><h3>Doors &amp; windows</h3><p>Carbon crystal and WPC doors; Alumex or Swisstek aluminium windows.</p></li>
-            <li class="finish reveal"><h3>Electrical</h3><p>Kevilton Modular series switches and sockets; KDK ceiling fans.</p></li>
-            <li class="finish reveal"><h3>Fittings &amp; accessories</h3><p>High-quality locks and stainless steel electro-plated accessories.</p></li>
-            <li class="finish reveal"><h3>Bathroom</h3><p>Walls tiled to soffit, 2K waterproofing, imported WC and basin.</p></li>
+            <li class="finish reveal"><h3>Flooring</h3></li>
+            <li class="finish reveal"><h3>Kitchen</h3></li>
+            <li class="finish reveal"><h3>Doors &amp; windows</h3></li>
+            <li class="finish reveal"><h3>Electrical</h3></li>
+            <li class="finish reveal"><h3>Fittings &amp; accessories</h3></li>
+            <li class="finish reveal"><h3>Bathroom</h3></li>
           </ol>
         </div>
       </div>
@@ -356,32 +361,6 @@
               <li><span class="nearby__name">Lyceum International School</span><span class="nearby__dist">4.4 km</span></li>
             </ul>
           </section>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================= Specification ======================= -->
-    <section class="section spec" id="specification" aria-labelledby="spec-title">
-      <div class="wrap spec__grid">
-        <div class="section__head spec__head">
-          <p class="eyebrow reveal">Specification</p>
-          <h2 class="display reveal" id="spec-title">Built <em>properly</em>, floor by floor.</h2>
-          <p class="lede reveal">What goes into every AVORA apartment, from the substructure to the pantry.</p>
-        </div>
-        <div class="accordion">
-          <details open><summary>Substructure</summary><p>RCC pile foundation with RCC shear wall and RCC columns. Lanwa or GTB reinforcement; Tokyo Super, Insee or Ultra Tech cement.</p></details>
-          <details><summary>Walls</summary><p>8" brick, cement blocks and 8" concrete walls.</p></details>
-          <details><summary>Plaster</summary><p>Semi-rough external plaster and smooth internal plaster.</p></details>
-          <details><summary>Paint</summary><p>Internal: 2 coats of wall putty, 1 primer and 2 emulsion coats (Dulex or Nippon). External: 1 primer and 2 coats of weather shield and waterproof.</p></details>
-          <details><summary>Windows</summary><p>Alumex or Swisstek aluminium, 100 mm condor sections.</p></details>
-          <details><summary>Doors</summary><p>Carbon crystal and WPC doors.</p></details>
-          <details><summary>Locks</summary><p>High-quality locks throughout.</p></details>
-          <details><summary>Floors</summary><p>High-quality ceramic and porcelain tiles with 4" tile skirting.</p></details>
-          <details><summary>Bathrooms</summary><p>2 bathrooms plus a servant bathroom. Walls tiled to soffit with 2K waterproofing; CRFLEX plumbing; PVC by National, S-lon or Anton; imported WC and basin; stainless steel electro-plated accessories.</p></details>
-          <details><summary>Electrical</summary><p>Kevilton Modular series switches and sockets; ceiling fans in bedrooms and living (KDK, white); modern light fittings as specified by the architect.</p></details>
-          <details><summary>Staircase</summary><p>Reinforced concrete with tile finish and a steel or timber handrail.</p></details>
-          <details><summary>Balcony</summary><p>Steel handrail with tempered glass.</p></details>
-          <details><summary>Pantry</summary><p>Eco board high-gloss 2K cupboards, quartz top, stainless steel sink, wire basket, spice holder and cutlery tray.</p></details>
         </div>
       </div>
     </section>

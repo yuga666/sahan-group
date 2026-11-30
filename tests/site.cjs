@@ -415,7 +415,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     await load(page, 'index.html');
     const dive = page.locator('section.dive#top[aria-label="Sahan Group"]');
     assert.equal(await dive.count(), 1);
-    assert.match(norm(await dive.textContent()), /25 years of proven trust\./);
+    assert.match(norm(await dive.textContent()), /Sahan Group 25 years of proven trust\./);
     assert.deepEqual(await page.$$eval('main > section[id]', (s) => s.map((x) => x.id)), ['top', 'about', 'verticals', 'contact']);
     const m = await page.evaluate(() => {
       const d = document.querySelector('.dive'), pin = d.querySelector('.dive__pin');
@@ -424,6 +424,34 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     assert.ok(Math.abs(m.h - 1980) < 2, 'dive height ' + m.h);
     assert.ok(Math.abs(m.pinH - 900) < 2, 'pin height ' + m.pinH);
     assert.equal(m.pos, 'sticky'); assert.equal(m.top, '0px');
+    await page.close();
+  });
+
+  await test('About photos run as a timed slideshow with progress bars, dots and a pause button', async () => {
+    const page = await newPage({ viewport: { width: 1440, height: 900 } });
+    await load(page, 'index.html');
+    const s = page.locator('#about [data-slides]');
+    assert.equal(await s.count(), 1);
+    const n = await s.locator('.slides__img').count();
+    assert.ok(n >= 5, n + ' photos');
+    assert.equal(await s.locator('.slides__img.is-active').count(), 1);
+    assert.equal(await s.locator('.slides__dot').count(), n, 'one progress bar per photo');
+    for (const alt of await s.locator('.slides__img').evaluateAll((l) => l.map((i) => i.alt))) assert.ok(alt.length > 10, 'alt ' + alt);
+    const active = () => s.evaluate((r) => [...r.querySelectorAll('.slides__img')].findIndex((i) => i.classList.contains('is-active')));
+    assert.equal(await active(), 0);
+    // the timer bar finishing moves on to the next photo
+    await s.evaluate((r) => r.querySelector('.slides__dot[aria-current="true"] .slides__fill').dispatchEvent(new Event('animationend', { bubbles: true })));
+    assert.equal(await active(), 1);
+    await s.locator('.slides__dot').nth(3).click();
+    assert.equal(await active(), 3);
+    assert.equal(await s.locator('.slides__dot').nth(3).getAttribute('aria-current'), 'true');
+    const pause = s.locator('.slides__pause');
+    assert.equal(await pause.getAttribute('aria-pressed'), 'false');
+    await pause.click();
+    assert.equal(await pause.getAttribute('aria-pressed'), 'true');
+    assert.equal(await s.getAttribute('data-paused'), 'true');
+    assert.equal(await s.locator('.slides__dot[aria-current="true"] .slides__fill').evaluate((f) => getComputedStyle(f).animationPlayState), 'paused');
+    assert.deepEqual(page.errors, []);
     await page.close();
   });
 
@@ -446,11 +474,15 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     assert.ok(await page.$eval('.dive__canvas', (c) => c.getContext('webgl2') instanceof WebGL2RenderingContext), 'webgl2');
     await page.waitForFunction(() => { const l = document.querySelector('.dive__loader'); return !l || getComputedStyle(l).visibility === 'hidden' || l.hidden; }, null, { timeout: 3000 });
     // fixed Sahan intro (owner request 1 Dec): no changing chapter headline
-    assert.deepEqual(await page.$$eval('.dive__meta span', (s) => s.map((x) => x.textContent.trim())), ['Est. 2001 · Gampaha', 'Sahan Group · Sri Lanka']);
-    assert.equal(norm(await page.textContent('h1.dive__headline')), '25 years of proven trust.');
+    assert.deepEqual(await page.$$eval('.dive__meta span', (s) => s.map((x) => x.textContent.trim())), ['Est. 2001 · Gampaha']);
+    assert.equal(norm(await page.textContent('h1.dive__headline')), 'Sahan Group 25 years of proven trust.');
+    // "Sahan Group" is highlighted at the same size as the rest of the headline (owner request 1 Dec)
+    const hl = await page.$eval('h1.dive__headline', (h) => { const b = h.querySelector('.dive__brand'), cs = getComputedStyle(b);
+      return { same: cs.fontSize === getComputedStyle(h).fontSize, color: cs.color, rest: getComputedStyle(h).color, text: b.textContent.trim() }; });
+    assert.equal(hl.text, 'Sahan Group'); assert.ok(hl.same, 'same size'); assert.notEqual(hl.color, hl.rest, 'highlighted');
     assert.deepEqual(await page.$$eval('.dive__sectors li', (l) => l.map((x) => x.textContent.trim())), ['Real estate', 'Hospitality', 'F&B', 'Financial services', 'Logistics']);
     assert.equal(norm(await page.textContent('.dive__lede')), 'Five sectors, one group. A quarter-century of delivery behind every one.');
-    assert.equal(await page.locator('.dive__label, .dive__line').count(), 0, 'no chapter label or sliding lines');
+    assert.equal(await page.locator('.dive__label').count(), 0, 'no chapter label');
     assert.equal(await page.locator('.dive__card, .dive__cards').count(), 0, 'no white cards over the hero (owner request 30 Nov)');
     assert.match(norm(await page.textContent('.dive__hint')), /scroll to dive in/i);
     assert.ok(await page.locator('.dive__ruler').isVisible(), 'ruler on desktop');
@@ -563,7 +595,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
       await page.waitForTimeout(120);
     }
     await page.waitForTimeout(1200);
-    assert.equal(norm(await page.textContent('h1.dive__headline')), '25 years of proven trust.');
+    assert.equal(norm(await page.textContent('h1.dive__headline')), 'Sahan Group 25 years of proven trust.');
     assert.deepEqual(page.errors, []);
     await page.close();
   });
@@ -585,7 +617,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     await page.waitForFunction(() => { const l = document.querySelector('.dive__loader'); return getComputedStyle(l).visibility === 'hidden'; }, null, { timeout: 6000 });
     assert.ok(Date.now() - t0 < 6500, 'loader gone after ' + (Date.now() - t0) + ' ms');
     assert.ok(await page.locator('.dive__fallback').isVisible());
-    assert.equal(norm(await page.textContent('.dive__headline')), '25 years of proven trust.');
+    assert.equal(norm(await page.textContent('.dive__headline')), 'Sahan Group 25 years of proven trust.');
     const real = page.errors.filter((e) => !/Failed to load resource|ERR_FAILED/.test(e));
     assert.deepEqual(real, []);
     await page.close();

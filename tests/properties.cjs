@@ -1,4 +1,4 @@
-/* Properties page: AVORA Residences — 3D walk-through, layouts, location, specification, enquiry, portfolio. */
+/* Properties page: AVORA Residences — 3D walk-through, layouts, location, enquiry, portfolio. */
 'use strict';
 const assert = require('assert/strict');
 
@@ -54,14 +54,23 @@ module.exports = async function ({ BASE, read, test, newPage }) {
     const page = await newPage({ viewport: { width: 1440, height: 900 } });
     await load(page);
     const hero = page.locator('main > section.avora-hero#avora');
-    assert.match(norm(await hero.locator('h1').textContent()), /^AVORA/);
+    // the AVORA logo itself (from the brochure, unaltered) is the title
+    const logo = hero.locator('h1 img.avora-hero__logo');
+    assert.equal(await logo.getAttribute('alt'), 'AVORA Residences');
+    assert.match(await logo.getAttribute('src'), /\/assets\/img\/avora\/avora-logo-light\.svg$/);
+    assert.ok(await logo.evaluate((i) => i.complete && i.naturalWidth > 0), 'logo loads');
+    // rooftop and house photos run as a timed slideshow, rooftop terrace first
+    const srcs = await hero.locator('[data-slides] .slides__img').evaluateAll((l) => l.map((i) => i.getAttribute('src')));
+    assert.ok(srcs.length >= 5, srcs.length + ' hero photos');
+    assert.match(srcs[0], /rooftop-terrace/);
+    assert.equal(await hero.locator('.slides__dot').count(), srcs.length);
     assert.match(norm(await hero.textContent()), /Away from the rush\. Close to what matters\./);
     const chips = await hero.locator('.chips li').evaluateAll((l) => l.map((x) => x.textContent.replace(/\s+/g, ' ').trim()));
     for (const c of ['Gampaha', '10 floors', '24 apartments', '2, 3 & 4 bedrooms', 'From LKR 24M', 'Completion 2029'])
       assert.ok(chips.includes(c), 'chip ' + c + ' in ' + JSON.stringify(chips));
     assert.equal(await hero.locator('a[href="#enquire"]').count(), 1, 'Register interest CTA');
     assert.equal(await hero.locator('a[href="#layouts"]').count(), 1, 'View layouts CTA');
-    for (const id of ['layouts', 'location', 'specification', 'enquire', 'portfolio'])
+    for (const id of ['layouts', 'location', 'enquire', 'portfolio'])
       assert.equal(await page.locator('main section#' + id).count(), 1, '#' + id);
     const html = read('properties.html');
     assert.ok(html.includes('/assets/css/properties.css?v=20261201'), 'properties.css cache-busted');
@@ -70,14 +79,15 @@ module.exports = async function ({ BASE, read, test, newPage }) {
     await page.close();
   });
 
-  await test('No logo images on the Properties page; AVORA is typeset text', async () => {
+  await test('Only the AVORA logo (owner request 1 Dec) and the Sahan Group logo appear on the Properties page', async () => {
     const page = await newPage({ viewport: { width: 1440, height: 900 } });
     await load(page);
     await page.locator('[data-portfolio] .pcard').first().waitFor();
     const bad = await page.$$eval('img, source', (els) => els.map((e) => e.currentSrc || e.src || e.srcset).filter((s) => /logos\/|mark-(dark|light)/i.test(s)));
     assert.deepEqual(bad, []);
+    assert.equal(await page.locator('img[src*="avora-logo"]').count(), 1, 'AVORA logo once, in the hero');
     for (const f of ['properties.html', 'assets/css/properties.css', 'assets/js/avora.js'])
-      assert.ok(!/logos\/|(?<!group-)logo-(dark|light)|logo-stacked|mark-(dark|light)/.test(read(f)), f + ' references a logo');
+      assert.ok(!/logos\/|(?<!(group|avora)-)logo-(dark|light)|logo-stacked|mark-(dark|light)/.test(read(f)), f + ' references a logo');
     await page.close();
   });
 
@@ -224,7 +234,7 @@ module.exports = async function ({ BASE, read, test, newPage }) {
     });
   }
 
-  console.log('\nLayouts, plans, location, specification');
+  console.log('\nLayouts, plans, location');
 
   await test('Layout tabs switch by click and arrow keys and show the exact floor areas', async () => {
     const page = await newPage({ viewport: { width: 1440, height: 900 } });
@@ -294,18 +304,13 @@ module.exports = async function ({ BASE, read, test, newPage }) {
     await page.close();
   });
 
-  await test('Specification is an accordion of <details> covering every category', async () => {
+  await test('No specification section (owner request 1 Dec)', async () => {
     const page = await newPage({ viewport: { width: 1440, height: 900 } });
-    await load(page, '#specification');
-    const sums = (await page.locator('#specification details > summary').allTextContents()).map(norm);
-    for (const c of ['Substructure', 'Walls', 'Plaster', 'Paint', 'Windows', 'Doors', 'Locks', 'Floors', 'Bathrooms', 'Electrical', 'Staircase', 'Balcony', 'Pantry'])
-      assert.ok(sums.some((s) => s.startsWith(c)), c + ' in ' + JSON.stringify(sums));
-    const d = page.locator('#specification details').nth(1);
-    assert.equal(await d.evaluate((x) => x.open), false);
-    await d.locator('summary').click();
-    assert.equal(await d.evaluate((x) => x.open), true);
-    const t = norm(await page.textContent('#specification'));
-    for (const s of ['RCC pile foundation', 'Kevilton', 'quartz top', 'Alumex or Swisstek', '2K waterproofing']) assert.ok(t.includes(s), s);
+    await load(page);
+    assert.equal(await page.locator('#specification, .spec').count(), 0);
+    const t = norm(await page.textContent('main'));
+    for (const s of ['Plaster', 'RCC pile foundation', 'Kevilton', 'Alumex', 'quartz top', 'waterproofing']) assert.ok(!t.includes(s), s + ' still shown');
+    assert.equal(await page.locator('a[href="#specification"]').count(), 0);
     await page.close();
   });
 

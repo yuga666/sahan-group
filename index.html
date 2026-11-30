@@ -84,8 +84,8 @@
         <canvas class="dive__canvas" aria-hidden="true"></canvas>
         <div class="dive__shade" aria-hidden="true"></div>
         <div class="dive__story">
-          <p class="dive__meta"><span>Est. 2001 · Gampaha</span><span>Sahan Group · Sri Lanka</span></p>
-          <h1 class="dive__headline">25 years of <em>proven trust.</em></h1>
+          <p class="dive__meta"><span>Est. 2001 · Gampaha</span></p>
+          <h1 class="dive__headline"><span class="dive__brand">Sahan Group</span> <span class="dive__line">25 years of</span> <span class="dive__line">proven trust.</span></h1>
           <ul class="dive__sectors" aria-label="Our sectors">
             <li>Real estate</li><li>Hospitality</li><li>F&amp;B</li><li>Financial services</li><li>Logistics</li>
           </ul>
@@ -107,8 +107,14 @@
       <div class="wrap">
         <div class="about__grid">
           <div class="about__media reveal">
-            <img class="about__photo" src="/assets/img/eng-site.webp" alt="Our engineers walking a large construction site together" width="1200" height="1501" loading="lazy">
-            <img class="about__photo about__photo--small" src="/assets/img/eng-plans.webp" alt="Building plans being marked up by hand" width="1400" height="933" loading="lazy">
+            <div class="slides about__slides" data-slides data-interval="5000" role="group" aria-roledescription="slideshow" aria-label="Photos from across Sahan Group">
+              <img class="slides__img is-active" src="/assets/img/eng-site.webp" alt="Our engineers walking a large construction site together" width="1200" height="1501" loading="lazy">
+              <img class="slides__img" src="/assets/img/avora-day-900.webp" alt="AVORA Residences, a Sahan Group tower in Gampaha, in daylight" width="900" height="1200" loading="lazy">
+              <img class="slides__img" src="/assets/img/hosp-terrace-900.webp" alt="A covered dining terrace looking out over the water" width="900" height="599" loading="lazy">
+              <img class="slides__img" src="/assets/img/fb-dining.webp" alt="A warm, timber-lined restaurant dining room set for service" width="1700" height="1133" loading="lazy">
+              <img class="slides__img" src="/assets/img/trade-port.webp" alt="A busy container port seen from above, stacked with cargo" width="1600" height="1000" loading="lazy">
+              <img class="slides__img" src="/assets/img/eng-plans.webp" alt="Building plans being marked up by hand" width="1400" height="933" loading="lazy">
+            </div>
             <p class="about__badge"><span><b>25</b>years of building</span></p>
           </div>
           <div class="about__text">

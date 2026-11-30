@@ -86,6 +86,75 @@ function initParallax() {
   request();
 }
 
+/* ---------- timed photo slideshows: [data-slides] (About on Home, AVORA hero) ----------
+   Markup: <div data-slides data-interval="6000" aria-label="…"> with <img class="slides__img"> children,
+   the first one .is-active. Each photo gets a progress bar (a button: it also jumps to that photo); the bar's
+   CSS animation is the timer, so pausing the animation pauses the slideshow. Pauses on hover, keyboard focus,
+   a hidden tab, off screen, or the pause button. With reduced motion the photos still change, without zoom. */
+function initSlides() {
+  for (const root of document.querySelectorAll('[data-slides]')) {
+    const imgs = [...root.querySelectorAll('.slides__img')];
+    if (imgs.length < 2) continue;
+    let i = Math.max(0, imgs.findIndex((x) => x.classList.contains('is-active')));
+    const holds = new Set();
+    root.style.setProperty('--slide-ms', (Number(root.dataset.interval) || 6000) + 'ms');
+
+    const bar = document.createElement('div');
+    bar.className = 'slides__bar';
+    const dots = imgs.map((img, k) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'slides__dot';
+      b.setAttribute('aria-label', `Show photo ${k + 1} of ${imgs.length}`);
+      b.innerHTML = '<span class="slides__fill"></span>';
+      b.addEventListener('click', () => go(k));
+      bar.append(b);
+      return b;
+    });
+    const pause = document.createElement('button');
+    pause.type = 'button'; pause.className = 'slides__pause';
+    pause.setAttribute('aria-label', 'Pause the photos'); pause.setAttribute('aria-pressed', 'false');
+    pause.innerHTML = '<span aria-hidden="true"></span>';
+    pause.addEventListener('click', () => {
+      const on = !holds.has('button');
+      on ? holds.add('button') : holds.delete('button');
+      pause.setAttribute('aria-pressed', String(on));
+      pause.setAttribute('aria-label', on ? 'Play the photos' : 'Pause the photos');
+      sync();
+    });
+    bar.append(pause);
+    root.append(bar);
+
+    function sync() { root.dataset.paused = String(holds.size > 0); }
+    function go(k) {
+      const n = (k + imgs.length) % imgs.length;
+      imgs[i].classList.remove('is-active');
+      dots[i].removeAttribute('aria-current');
+      i = n;
+      const img = imgs[i];
+      if (img.loading === 'lazy') img.loading = 'eager';
+      img.classList.add('is-active');
+      dots[i].setAttribute('aria-current', 'true');
+      // restart this bar's timer from empty
+      const f = dots[i].firstChild; f.style.animation = 'none'; void f.offsetWidth; f.style.animation = '';
+      const next = imgs[(i + 1) % imgs.length];
+      if (next.loading === 'lazy') next.loading = 'eager'; // fetch the next photo before it is needed
+    }
+    bar.addEventListener('animationend', (e) => { if (e.target === dots[i].firstChild) go(i + 1); });
+
+    const hold = (key, on) => { on ? holds.add(key) : holds.delete(key); sync(); };
+    root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hold('hover', true); });
+    root.addEventListener('pointerleave', () => hold('hover', false));
+    root.addEventListener('focusin', () => hold('focus', true));
+    root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget)) hold('focus', false); });
+    document.addEventListener('visibilitychange', () => hold('hidden', document.hidden));
+    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => hold('offscreen', !e.isIntersecting)).observe(root);
+
+    dots[i].setAttribute('aria-current', 'true');
+    root.classList.add('is-live');
+    sync();
+  }
+}
+
 /* ---------- footer year ---------- */
 function initYear() {
   document.querySelectorAll('[data-year]').forEach((n) => { n.textContent = String(new Date().getFullYear()); });
@@ -95,4 +164,5 @@ initHeader();
 initMenu();
 observeReveals();
 initParallax();
+initSlides();
 initYear();
