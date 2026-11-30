@@ -45,7 +45,7 @@
 .dive__shade {
   position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(180deg, rgba(8, 14, 26, .42) 0%, rgba(8, 14, 26, 0) 24%),
-              linear-gradient(0deg, rgba(6, 10, 20, .6) 0%, rgba(6, 10, 20, 0) 44%);
+              linear-gradient(0deg, rgba(6, 10, 20, .72) 0%, rgba(6, 10, 20, .38) 38%, rgba(6, 10, 20, 0) 64%);
 }
 
 /* ---------- fixed Sahan intro (bottom left) ---------- */

@@ -58,7 +58,7 @@ other images.
 
 ## 4. Interface (over the picture)
 Fonts: Marcellus 400 (wordmark only in the hero), Poppins 400/500/600/700. Text white unless noted. Two shades:
-from top rgba(8,14,26,.42) → transparent at 24% height; from bottom rgba(6,10,20,.6) → transparent at 44%.
+from top rgba(8,14,26,.42) → transparent at 24% height; from bottom rgba(6,10,20,.72) → → .38 at 38% → transparent at 64% (deeper since 1 Dec so the intro reads on bright photos).
 - Navigation: the shared site header (top, padding 30px top, 6.5vw sides), Poppins 13px/500, link gap
   clamp(18px, 3vw, 52px); hover: 1px white underline grows from the left in .5s and leaves to the right.
 - Wordmark top centre: "SAHAN" Marcellus clamp(30px, 3.1vw, 46px) letter-spacing .2em; under it "GROUP" Poppins
