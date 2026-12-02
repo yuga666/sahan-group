@@ -5,7 +5,7 @@
    from 1. Position T = k + f puts 0-based picture k on screen, so the opening T = 4.1 shows PICTURES[4] = spec
    picture #5 "The Crown", and the Next card shows PICTURES[5] "Infinity Pool". */
 
-export const N = 26;
+export const N = 24;
 export const START_T = 4.1;
 export const DRIFT = 0.085;          // pictures/s when left alone
 export const MAX_SPEED = 3.2;        // pictures/s either way

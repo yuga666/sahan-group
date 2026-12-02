@@ -1,7 +1,7 @@
-/* The 26 hero photographs, in dive order. Picture k holds picture k+1 at half size in its exact middle;
+/* The 24 hero photographs, in dive order. Picture k holds picture k+1 at half size in its exact middle;
    the last holds the first. Files are served by the images.higgs.ai proxy (see pictureUrl).
    The restaurant and water-factory run (owner request 2 Dec 2026, made in Higgsfield) sits between Primary Suite
-   and The Jetty (Kaze is shown by its porch, one table set and the KAZE logo, then its couch lounge and a garden path to Pure Spring, built from the owner's own photos; Suite Door, Primary Suite and The Balcony were remade so each holds the current next picture); the villa run and its valley approach were taken out. Those newer files are full URLs. */
+   and The Jetty (Kaze is its couch lounge with the KAZE logo, seen from the balcony and opening onto Pure Spring; Library Door, The Library, Suite Door, Primary Suite and The Balcony were remade so each holds the current next picture); the villa run and its valley approach were taken out. Those newer files are full URLs. */
 export const PROXY = 'https://images.higgs.ai/?default=1&output=webp&url=';
 export const ORIGIN = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
 export const QUALITY = { 512: 72, 1024: 80, 2048: 78, 4096: 74 };
@@ -24,14 +24,12 @@ export const PICTURES = [
   { file: 'hf_20261127_103346_2f9425fe-8f9f-4fcc-92c8-ff52e32a0fc5.b2d601c7813d50e33abe2983722ed2d3db7855a5495cd29c62c7b30975826580.png', title: 'Dining Room', line: 'A table for twelve', height: 212 },
   { file: 'hf_20261127_103341_d3c9bbae-afb7-4858-9d45-0d2966f5a494.77e889da7fa02ef020ce490799f7c168d77b41a7539742dfbf83355dbeee3329.png', title: 'Bronze Doors', line: 'Dining to gallery', height: 212 },
   { file: 'hf_20261127_103334_00750ec4-99ed-4b5e-a538-550060a67502.041b258acf4a373dfbe53c5ac44a654dcd80383d29c7939abf345519b40901ad.png', title: 'The Gallery', line: 'Art corridor', height: 212 },
-  { file: 'hf_20261127_103328_5a5f7ff9-f244-4e6d-9875-728ec5388c05.0cb20612a8c336cb197200088b1c3589f7fb6b522fa6355201a35a5516983d1f.png', title: 'Library Door', line: 'Bronze-edged stone', height: 212 },
-  { file: 'hf_20261127_103321_c14b5a5c-82b6-48a0-89d6-7f84708e7e04.aa8d0acc27b9dae373c13c542bed30a5aaaa5b69332244d10208d0fc60c47c49.png', title: 'The Library', line: 'Walnut shelving', height: 212 },
-  { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/683d2444-e50b-47a7-bebc-3d10b1997a7f.jpg', title: 'Suite Door', line: 'Library to suite', height: 212 },
-  { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/60dc88e9-f72f-44ee-b93b-76d802bcfc68.jpg', title: 'Primary Suite', line: 'West-facing bedroom', height: 212 },
-  { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/ea74169e-3bf0-417d-8be3-ae778c90a40c.jpg', title: 'The Balcony', line: 'Open to the paddy fields', height: 212 },
-  { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/cfb1f1c6-fb34-437e-89d8-6aa56acbc1a0.jpg', title: 'Kaze', line: 'Restaurant & pub over the rice fields', height: 8 },
-  { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/4f3e35b4-473c-40de-ae9a-af641f301a6f.jpg', title: 'Evening Lounge', line: 'Kaze lounge at sunset', height: 8 },
-  { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/d6df55a6-550b-405f-9da6-e4e6fe007872.jpg', title: 'Spring Path', line: 'Through the tea to Pure Spring', height: 8 },
+  { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/3b67c211-3016-49b9-9bae-9bad0a2e3706.jpg', title: 'Library Door', line: 'Bronze-edged stone', height: 212 },
+  { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/16a2f729-bab6-4550-b6b8-dd2df76a3a95.jpg', title: 'The Library', line: 'Walnut shelving', height: 212 },
+  { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/dcf02d7e-35fc-428a-bd15-22e4666a529d.jpg', title: 'Suite Door', line: 'Library to suite', height: 212 },
+  { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/b9cc9b2b-b6bb-4935-9b14-a6a907252803.jpg', title: 'Primary Suite', line: 'West-facing bedroom', height: 212 },
+  { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/db340da7-6739-4a49-9793-c40ef4cfa0ad.jpg', title: 'The Balcony', line: 'Open to the paddy fields', height: 212 },
+  { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/aaef1249-8839-4028-ba79-be1b2d6ff3cf.jpg', title: 'Kaze', line: 'Restaurant & pub, the lounge at sunset', height: 8 },
   { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/c6d7dbfb-9a32-4b9c-946a-93c8ca8dadf3.jpg', title: 'Pure Spring', line: 'Spring water from the hills', height: 4 },
   { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/000c123e-6fe8-418e-914c-fc35a4ce8ef2.jpg', title: 'Bottling Hall', line: 'Bottled at the source', height: 4 },
   { file: 'hf_20261127_103127_bb602cee-b9e9-4d89-9923-d93125f25a0b.75fd6e7123b61ba4f43dd4548837cf87a5461c4262b8e910d0c0fc5a32b55060.png', title: 'The Jetty', line: 'Lantern-lit timber', height: 4 },
