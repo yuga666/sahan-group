@@ -626,8 +626,12 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
 
   await test('A few pictures failing: the dive still runs (missing ones drawn from the picture before)', async () => {
     const page = await newPage({ viewport: { width: 1440, height: 900 }, failImages: [6, 21] });
+    // the Kaze picture (#20) is served from this site: fail it too, so a local miss is covered
+    const kazeHits = [];
+    await page.route('**/assets/img/dive/kaze-*', (r) => { kazeHits.push(r.request().url()); return r.abort(); });
     await load(page, 'index.html');
     await diveReady(page);
+    assert.ok(kazeHits.length > 0, 'Kaze request was made and failed');
     const [r, g, b] = await pixel(page, 720, 450);
     assert.ok(Math.abs(r - 13) + Math.abs(g - 20) + Math.abs(b - 32) > 30, 'centre is drawn: ' + [r, g, b]);
     await page.close();

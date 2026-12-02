@@ -1,6 +1,6 @@
 # Home hero: endless zoom dive (from Yuga's AERIS brief, rebranded for Sahan Group)
 
-Picture data (33 files, titles, card lines, heights, water regions, chapters) lives in `assets/js/dive-data.js`.
+Picture data (33 files, titles, card lines, heights, water regions) lives in `assets/js/dive-data.js`. Picture #21 is the Kaze restaurant (owner request 2 Dec), a square WebP served from `assets/img/dive/`; the rest come through the images.higgs.ai proxy.
 Image URL = `pictureUrl(file, w)` with w ∈ {512, 1024, 2048, 4096} and q = {72, 80, 78, 74}. Always output=webp,
 default=1. The small card thumbnail uses the 512 px URL of the picture it names. Do not generate or substitute
 other images.

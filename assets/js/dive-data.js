@@ -1,5 +1,6 @@
 /* The 33 hero photographs, in dive order. Picture k holds picture k+1 at half size in its exact middle;
-   the last holds the first. Files are served by the images.higgs.ai proxy (see pictureUrl). */
+   the last holds the first. Most files are served by the images.higgs.ai proxy; '/…' files (the Kaze photo,
+   #21) are square WebPs on this site in 512/1024/2048 sizes (see pictureUrl). */
 export const PROXY = 'https://images.higgs.ai/?default=1&output=webp&url=';
 export const ORIGIN = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
 export const QUALITY = { 512: 72, 1024: 80, 2048: 78, 4096: 74 };
