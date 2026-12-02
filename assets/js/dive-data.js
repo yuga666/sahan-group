@@ -1,7 +1,7 @@
-/* The 25 hero photographs, in dive order. Picture k holds picture k+1 at half size in its exact middle;
+/* The 28 hero photographs, in dive order. Picture k holds picture k+1 at half size in its exact middle;
    the last holds the first. Files are served by the images.higgs.ai proxy (see pictureUrl).
    The restaurant and water-factory run (owner request 2 Dec 2026, made in Higgsfield) sits between Primary Suite
-   and The Jetty; the villa run and its valley approach were taken out. Those newer files are full URLs. */
+   and The Jetty (the Kaze run is built from the owner's own photos, with the real KAZE logo); the villa run and its valley approach were taken out. Those newer files are full URLs. */
 export const PROXY = 'https://images.higgs.ai/?default=1&output=webp&url=';
 export const ORIGIN = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
 export const QUALITY = { 512: 72, 1024: 80, 2048: 78, 4096: 74 };
@@ -29,8 +29,11 @@ export const PICTURES = [
   { file: 'hf_20261127_103315_e3640c3e-4a2e-4e6f-8254-16efdc1ff463.8716d8af271b7f31ae7de1345b2a7df5c90defc08410746e44b3bab85ce1bab1.png', title: 'Suite Door', line: 'Library to suite', height: 212 },
   { file: 'hf_20261127_103307_a41621af-980c-4180-9232-e2fd9e3119e0.ed3c1bda28948abd99586c0602520bb8ad8cb91ae00aa2bba1f0ee631ba086dd.png', title: 'Primary Suite', line: 'West-facing bedroom', height: 212 },
   { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/2a1790bc-b9ea-441e-8fff-415aa7317b66.jpg', title: 'The Balcony', line: 'Open to the paddy fields', height: 212 },
-  { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/99a2e937-fd11-48a8-ae8b-b97aaf782b75.jpg', title: 'The Restaurant', line: 'Rooftop bar over the paddy', height: 12 },
-  { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/738695cc-9cd1-47c5-bb2d-65dc716e7d37.jpg', title: 'Restaurant Dining', line: 'Tables along a timber deck', height: 8 },
+  { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/947dc696-ee6d-430a-8736-e18a59ceb183.jpg', title: 'Kaze', line: 'Restaurant & pub in the paddy', height: 12 },
+  { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/10e1646b-93e3-4697-a6b9-e3253e801392.jpg', title: 'Kaze Entrance', line: 'Folding teak doors', height: 8 },
+  { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/1f2234c7-a516-4053-adfa-57d9ee3fd3a5.jpg', title: 'Paddy Veranda', line: 'Dining over the rice fields', height: 8 },
+  { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/9aa0eac3-5e54-4c57-890d-d6800e9bd611.jpg', title: 'Evening Lounge', line: 'Sunset over the hills', height: 8 },
+  { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/4451f2ed-2353-472f-9131-4dec70a398b7.jpg', title: 'Sky Roof', line: 'The bar under glass', height: 8 },
   { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/c6d7dbfb-9a32-4b9c-946a-93c8ca8dadf3.jpg', title: 'Pure Spring', line: 'Spring water from the hills', height: 4 },
   { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/000c123e-6fe8-418e-914c-fc35a4ce8ef2.jpg', title: 'Bottling Hall', line: 'Bottled at the source', height: 4 },
   { file: 'hf_20261127_103127_bb602cee-b9e9-4d89-9923-d93125f25a0b.75fd6e7123b61ba4f43dd4548837cf87a5461c4262b8e910d0c0fc5a32b55060.png', title: 'The Jetty', line: 'Lantern-lit timber', height: 4 },

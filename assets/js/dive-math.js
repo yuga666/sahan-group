@@ -5,7 +5,7 @@
    from 1. Position T = k + f puts 0-based picture k on screen, so the opening T = 4.1 shows PICTURES[4] = spec
    picture #5 "The Crown", and the Next card shows PICTURES[5] "Infinity Pool". */
 
-export const N = 25;
+export const N = 28;
 export const START_T = 4.1;
 export const DRIFT = 0.085;          // pictures/s when left alone
 export const MAX_SPEED = 3.2;        // pictures/s either way
@@ -189,7 +189,7 @@ export function wanted1024(k, dir) {
   for (let i = 1; i <= 9; i++) { offs.push(i); if (i <= 5) offs.push(-i); }
   return offs.map((o) => wrapIndex(k + o * d));
 }
-export const keep1024 = (i, k) => Math.abs(ringDelta(i, k)) <= 13;
+export const keep1024 = (i, k) => Math.abs(ringDelta(i, k)) <= 14;
 
 /** Sharp versions: the picture on screen, the next three in the direction of travel and one behind. */
 export function wantedSharp(k, dir) {
