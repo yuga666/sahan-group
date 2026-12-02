@@ -281,7 +281,7 @@ test('the villa run and its valley approach are gone; the restaurant and water f
   const titles = PICTURES.map((p) => p.title);
   const h = titles.indexOf('Primary Suite');
   assert.deepEqual(titles.slice(h, h + 7), ['Primary Suite', 'The Balcony', 'The Restaurant', 'Restaurant Dining',
-    'Sahan Water', 'Bottling Hall', 'The Jetty']);
+    'Pure Spring', 'Bottling Hall', 'The Jetty']);
   assert.deepEqual(titles.slice(0, 5), ['Open Water', 'The Bay', 'The Waterfront', 'The Tower', 'The Crown'], 'skyscraper frames kept');
   const url = pictureUrl(PICTURES[h + 2].file, 1024);
   assert.ok(url.startsWith(PROXY + encodeURIComponent('https://d2ol7oe51mr4n9.cloudfront.net/')), 'full-URL files go through the image proxy as they are');
