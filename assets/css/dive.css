@@ -69,6 +69,8 @@
 }
 .dive__film-tag span { font-size: 11px; letter-spacing: .28em; text-transform: uppercase; color: var(--sun); }
 .dive.is-film .dive__film-tag { opacity: 1; translate: none; transition-delay: .45s; }
+/* the height ruler means nothing over the film: it steps aside */
+.dive.is-film .dive__ruler { opacity: 0; transition: opacity .4s ease; }
 
 /* ---------- fixed Sahan intro (bottom left) ---------- */
 .dive__story { position: absolute; left: var(--dive-side); bottom: var(--dive-bottom); width: min(48vw, 660px); pointer-events: none; text-shadow: 0 2px 24px rgba(0, 0, 0, .28); }
