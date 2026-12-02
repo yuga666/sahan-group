@@ -4,7 +4,10 @@ export const PROXY = 'https://images.higgs.ai/?default=1&output=webp&url=';
 export const ORIGIN = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
 export const QUALITY = { 512: 72, 1024: 80, 2048: 78, 4096: 74 };
 
+/* Pictures served from this site ('/…' paths, e.g. the Kaze photo) come in 512/1024/2048 widths;
+   2048 stands in for 4096. Everything else goes through the image proxy. */
 export function pictureUrl(file, w) {
+  if (file.startsWith('/')) return `${file}-${Math.min(w, 2048)}.webp`;
   return PROXY + encodeURIComponent(ORIGIN + file) + '&w=' + w + '&q=' + QUALITY[w];
 }
 
@@ -30,7 +33,7 @@ export const PICTURES = [
   { file: 'hf_20261127_103255_4a21f703-5572-4505-aaba-5ab6333c00d9.27ef53e9b4199e349b17d9325b049ee646599e1fd6fa536185a6e09107a7c32a.png', title: 'The Valley', line: 'Hills beyond the river', height: 204 },
   { file: 'hf_20261127_103249_5386266d-8f7e-4c97-94fc-b062cefcfa59.8faffc69f496e4debdd710671edc619532e9d0ffcf0af30af5cb6d4527b1ad4f.png', title: 'The Hills', line: 'Vineyards and cypress', height: 168 },
   { file: 'hf_20261127_103243_ad090375-a654-4851-83b4-b26b90eb27a9.c20bc1fa80f64f1ad336ecccdf5310128a82e4bb437c0e94f17d511bcc4e274f.png', title: 'Hilltop Estate', line: 'Cypress-lined drive', height: 96 },
-  { file: 'hf_20261127_103236_99475e3a-d4ab-47ca-9945-f4b21aafe62e.065f0039bffc1ab74730bf462418842af5a34e2fbae61f527a125293107a4569.png', title: 'The Villa', line: 'Stone, oak and olive', height: 44 },
+  { file: '/assets/img/dive/kaze', title: 'Kaze Restaurant & Pub', line: 'Timber, glass and garden light', height: 44 },
   { file: 'hf_20261127_103223_6002d5b4-d51c-450c-87c1-44d5090bc5d4.9bc66429a612d621eb0c41221100b8027d8db0231bfbf6056d632f6ca8e9207c.png', title: 'Front Door', line: 'Oak, three metres tall', height: 42 },
   { file: 'hf_20261127_103216_3b404b5b-581b-417d-a05a-26545aa2f8bb.563cae22dc1bdb146848414e5136f84b815a9878b2091c7c6bc916b8740cb5e0.png', title: 'Entrance Hall', line: 'Limestone and iron', height: 42 },
   { file: 'hf_20261127_103209_4170fd84-8e5c-47c9-b789-1f2d154d103a.f2e0f08b4230f4dbc7b8fc250295c9d88495baaddfd53a725369554cf5bc02b4.png', title: 'Courtyard Door', line: 'Hall to courtyard', height: 42 },

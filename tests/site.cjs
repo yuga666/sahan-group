@@ -303,10 +303,10 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     }
   });
 
-  await test('CSS and JS links are cache-busted with ?v=20261201; old styles.css / main.js are not used by the site', async () => {
+  await test('CSS and JS links are cache-busted with ?v=20261202; old styles.css / main.js are not used by the site', async () => {
     for (const p of PAGES) {
       const t = read(p);
-      for (const m of t.matchAll(/(?:href|src)="([^"]+\.(?:css|js)[^"]*)"/g)) assert.match(m[1], /\?v=20261201$/, p + ' ' + m[1]);
+      for (const m of t.matchAll(/(?:href|src)="([^"]+\.(?:css|js)[^"]*)"/g)) assert.match(m[1], /\?v=20261202$/, p + ' ' + m[1]);
       assert.ok(!/styles\.css|main\.js/.test(t), p + ' still uses old assets');
     }
     assert.ok(!exists('assets/js/main.js'), 'main.js deleted');
@@ -409,6 +409,19 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
       const g = c.getContext('2d'); g.drawImage(im, 0, 0); return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3);
     }, shot);
   }
+
+  await test('The villa picture is replaced by the Kaze restaurant, served from this site (owner request 2 Dec)', async () => {
+    assert.equal(PICTURES.length, 33);
+    assert.ok(!PICTURES.some((p) => p.title === 'The Villa'), 'villa gone');
+    const k = PICTURES[20];
+    assert.equal(k.title, 'Kaze Restaurant & Pub');
+    assert.equal(pictureUrl(k.file, 512), '/assets/img/dive/kaze-512.webp');
+    assert.equal(pictureUrl(k.file, 1024), '/assets/img/dive/kaze-1024.webp');
+    assert.equal(pictureUrl(k.file, 2048), '/assets/img/dive/kaze-2048.webp');
+    assert.equal(pictureUrl(k.file, 4096), '/assets/img/dive/kaze-2048.webp', 'largest local size stands in for 4096');
+    for (const w of [512, 1024, 2048]) assert.ok(exists('assets/img/dive/kaze-' + w + '.webp'), w);
+    assert.match(pictureUrl(PICTURES[19].file, 512), /^https:\/\/images\.higgs\.ai\//, 'others still from the image host');
+  });
 
   await test('Hero is section.dive#top, 220vh tall with a sticky 100vh pin; sections follow in order', async () => {
     const page = await newPage({ viewport: { width: 1440, height: 900 } });
@@ -604,7 +617,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
   });
 
   await test('A few pictures failing: the dive still runs (missing ones drawn from the picture before)', async () => {
-    const page = await newPage({ viewport: { width: 1440, height: 900 }, failImages: [6, 20] });
+    const page = await newPage({ viewport: { width: 1440, height: 900 }, failImages: [6, 21] });
     await load(page, 'index.html');
     await diveReady(page);
     const [r, g, b] = await pixel(page, 720, 450);
