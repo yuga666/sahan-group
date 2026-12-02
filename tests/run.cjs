@@ -18,7 +18,7 @@ const CSP = /Content-Security-Policy = "([^"]+)"/.exec(read('netlify.toml'))[1];
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json',
   '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 const FIXTURE_IMAGE = path.join(ROOT, 'assets/img/avora-day-900.webp');
-/* Hero pictures: each of the 28 files gets its own numbered stand-in (tests/fixtures/dive/NN.webp, 1-based). */
+/* Hero pictures: each of the 27 files gets its own numbered stand-in (tests/fixtures/dive/NN.webp, 1-based). */
 const DIVE_FILES = [...read('assets/js/dive-data.js').matchAll(/file: '([^']+)'/g)].map((m) => m[1]);
 function fixtureFor(url) {
   const src = new URL(url).searchParams.get('url') || '';

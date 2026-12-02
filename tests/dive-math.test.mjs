@@ -17,21 +17,21 @@ const near = (a, b, eps = 1e-9, msg) => assert.ok(Math.abs(a - b) <= eps, (msg |
 console.log('\nDive math (Node unit tests)');
 
 test('constants match the spec', () => {
-  assert.equal(M.N, 28);
-  assert.equal(PICTURES.length, 28);
+  assert.equal(M.N, 27);
+  assert.equal(PICTURES.length, 27);
   assert.equal(M.START_T, 4.1);
   assert.equal(M.DRIFT, 0.085);
   assert.equal(M.MAX_SPEED, 3.2);
   assert.equal(M.EDGE, 0.03);
 });
 
-test('wrapIndex wraps around the ring of 28 both ways', () => {
+test('wrapIndex wraps around the ring of 27 both ways', () => {
   assert.equal(M.wrapIndex(0), 0);
-  assert.equal(M.wrapIndex(27), 27);
-  assert.equal(M.wrapIndex(28), 0);
-  assert.equal(M.wrapIndex(29), 1);
-  assert.equal(M.wrapIndex(-1), 27);
-  assert.equal(M.wrapIndex(-29), 27);
+  assert.equal(M.wrapIndex(26), 26);
+  assert.equal(M.wrapIndex(27), 0);
+  assert.equal(M.wrapIndex(28), 1);
+  assert.equal(M.wrapIndex(-1), 26);
+  assert.equal(M.wrapIndex(-28), 26);
   assert.equal(M.wrapIndex(5, 4), 1);
 });
 
@@ -133,9 +133,9 @@ test('focusIndex: the picture filling most of the screen = nearest in zoom (roun
   assert.equal(PICTURES[M.nextIndex(4.1)].title, 'Infinity Pool');
   assert.equal(M.focusIndex(4.49), 4);
   assert.equal(M.focusIndex(4.5), 5, 'from f = 0.5 picture k+1 is at least 0.71 of the cover size');
-  assert.equal(M.focusIndex(27.95), 0, 'wraps');
-  assert.equal(M.nextIndex(27.95), 1);
-  assert.equal(M.focusIndex(-0.9), 27);
+  assert.equal(M.focusIndex(26.95), 0, 'wraps');
+  assert.equal(M.nextIndex(26.95), 1);
+  assert.equal(M.focusIndex(-0.9), 26);
   assert.equal(M.focusIndex(-0.01), 0);
 });
 
@@ -145,7 +145,7 @@ test('heightAt eases smoothly between two pictures', () => {
   assert.equal(M.heightAt(3, h), 150);
   near(M.heightAt(3.5, h), 192);
   assert.ok(M.heightAt(3.1, h) < 150 + 0.1 * 84, 'eases in (smoothstep)');
-  near(M.heightAt(27.5, h), 3, 1e-9, 'wraps to picture 0');
+  near(M.heightAt(26.5, h), 3, 1e-9, 'wraps to picture 0');
   near(M.heightAt(-0.5, h), 3);
   near(M.heightAt(4.1, h), 234 - 22 * M.smoothstep(0, 1, 0.1), 1e-9);
 });
@@ -171,11 +171,11 @@ test('sharpSize: 4096 above 1100 device px on a non-phone, 2048 above 560, else 
 
 test('ringDelta is the signed shortest way round the ring', () => {
   assert.equal(M.ringDelta(5, 4), 1);
-  assert.equal(M.ringDelta(0, 27), 1);
-  assert.equal(M.ringDelta(27, 0), -1);
+  assert.equal(M.ringDelta(0, 26), 1);
+  assert.equal(M.ringDelta(26, 0), -1);
   assert.equal(M.ringDelta(16, 4), 12);
   assert.equal(M.ringDelta(17, 4), 13);
-  assert.equal(M.ringDelta(19, 4), -13);
+  assert.equal(M.ringDelta(19, 4), -12);
 });
 
 test('wanted1024: nine ahead and five behind in the direction of travel, nearest first', () => {
@@ -185,18 +185,18 @@ test('wanted1024: nine ahead and five behind in the direction of travel, nearest
   assert.deepEqual(new Set(a), new Set([-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((i) => M.wrapIndex(i))));
   for (let i = 1; i < a.length; i++) assert.ok(Math.abs(M.ringDelta(a[i], 4)) >= Math.abs(M.ringDelta(a[i - 1], 4)));
   const b = M.wanted1024(0, -1);
-  assert.ok(b.includes(19) && b.includes(5) && !b.includes(6) && !b.includes(18));
-  assert.ok(PICTURES.every((_, i) => M.keep1024(i, 4)), 'kept up to 14 away: on a ring of 28 that is every picture');
+  assert.ok(b.includes(18) && b.includes(5) && !b.includes(6) && !b.includes(17));
+  assert.ok(PICTURES.every((_, i) => M.keep1024(i, 4)), 'kept up to 13 away: on a ring of 27 that is every picture');
 });
 
 test('wantedSharp: on screen, next three in direction of travel, one behind; release & abort rules', () => {
   assert.deepEqual(M.wantedSharp(4, 1), [4, 5, 6, 7, 3]);
-  assert.deepEqual(M.wantedSharp(0, -1), [0, 27, 26, 25, 1]);
+  assert.deepEqual(M.wantedSharp(0, -1), [0, 26, 25, 24, 1]);
   assert.ok(M.keepSharp(7, 4, 4096) && !M.keepSharp(8, 4, 4096));
   assert.ok(M.keepSharp(10, 4, 2048) && !M.keepSharp(11, 4, 2048));
   assert.ok(M.keepSharp(1, 4, 4096) && !M.keepSharp(0, 4, 4096));
   assert.ok(!M.abortSharp(0, 4, 1), '4 behind is kept');
-  assert.ok(M.abortSharp(27, 4, 1), '5 behind is let go');
+  assert.ok(M.abortSharp(26, 4, 1), '5 behind is let go');
   assert.ok(!M.abortSharp(9, 4, 1), 'ahead is never let go');
   assert.ok(M.abortSharp(9, 4, -1), 'behind when backing out');
   assert.ok(M.mayStartSharp(1.4) && M.mayStartSharp(-1.4) && !M.mayStartSharp(1.41) && !M.mayStartSharp(-3));
@@ -257,11 +257,11 @@ test('refresh estimate: median of recent frame deltas, ignoring upload frames an
 });
 
 test('loader outcome: tolerates up to 3 missing pictures; fallback only if the loader cannot complete', () => {
-  assert.equal(M.loaderOutcome(25, 0), 'loading');
-  assert.equal(M.loaderOutcome(28, 0), 'ready');
-  assert.equal(M.loaderOutcome(26, 2), 'ready');
-  assert.equal(M.loaderOutcome(25, 3), 'ready');
-  assert.equal(M.loaderOutcome(23, 4), 'fallback', 'more than three lost: give up at once');
+  assert.equal(M.loaderOutcome(24, 0), 'loading');
+  assert.equal(M.loaderOutcome(27, 0), 'ready');
+  assert.equal(M.loaderOutcome(25, 2), 'ready');
+  assert.equal(M.loaderOutcome(24, 3), 'ready');
+  assert.equal(M.loaderOutcome(22, 4), 'fallback', 'more than three lost: give up at once');
   assert.deepEqual(M.RETRY_DELAYS, [500, 1500, 3000]);
   assert.ok(M.RETRY_DELAYS.reduce((a, b) => a + b) < 6000, 'retries finish inside the 6 s loader budget');
 });
@@ -271,7 +271,7 @@ test('ancestorFor: a missing picture is drawn from the middle of the nearest ear
   assert.deepEqual(M.ancestorFor(4, has), { index: 4, steps: 0 });
   assert.deepEqual(M.ancestorFor(5, has), { index: 4, steps: 1 });
   assert.deepEqual(M.ancestorFor(6, has), { index: 4, steps: 2 });
-  assert.deepEqual(M.ancestorFor(0, (i) => i === 26), { index: 26, steps: 2 }, 'wraps');
+  assert.deepEqual(M.ancestorFor(0, (i) => i === 25), { index: 25, steps: 2 }, 'wraps');
   assert.equal(M.ancestorFor(0, () => false), null);
 });
 
@@ -281,7 +281,7 @@ test('the villa run and its valley approach are gone; the Kaze restaurant and wa
     assert.ok(!PICTURES.some((p) => p.title === t), t + ' removed');
   const titles = PICTURES.map((p) => p.title);
   const h = titles.indexOf('Primary Suite');
-  assert.deepEqual(titles.slice(h, h + 10), ['Primary Suite', 'The Balcony', 'Kaze', 'Kaze Entrance', 'Paddy Veranda',
+  assert.deepEqual(titles.slice(h, h + 9), ['Primary Suite', 'The Balcony', 'Kaze', 'Paddy Veranda',
     'Evening Lounge', 'Sky Roof', 'Pure Spring', 'Bottling Hall', 'The Jetty']);
   assert.deepEqual(titles.slice(0, 5), ['Open Water', 'The Bay', 'The Waterfront', 'The Tower', 'The Crown'], 'skyscraper frames kept');
   const url = pictureUrl(PICTURES[h + 2].file, 1024);
@@ -305,7 +305,7 @@ test('planLoads: 1024 one at a time, nearest first in the direction of travel', 
   assert.equal(M.planLoads({ k: 4, dir: -1, v: -1, sharp: 1024, pics: q, sharpInFlight: 0 }).start1024, 3);
 });
 
-test('planLoads: 1024s kept (14 away covers the ring of 28); sharp released beyond 3 (6 for 2048) even when sharp size is now 1024', () => {
+test('planLoads: 1024s kept (13 away covers the ring of 27); sharp released beyond 3 (6 for 2048) even when sharp size is now 1024', () => {
   const pics = emptyPics();
   pics[18].sizes.push(1024); pics[17].sizes.push(1024);
   pics[8].sizes.push(4096); pics[7].sizes.push(4096); pics[11].sizes.push(2048); pics[10].sizes.push(2048);
@@ -328,12 +328,12 @@ test('planLoads: sharp set, at most 3 downloads, speed gate, abort > 4 behind', 
   assert.deepEqual(p.startSharp, [[7, 4096], [3, 4096]]);
   // jobs: > 4 behind are aborted, > 3 away released
   const q = emptyPics();
-  q[27].sharpJob = { size: 4096, downloading: true }; // 5 behind
+  q[26].sharpJob = { size: 4096, downloading: true }; // 5 behind
   q[8].sharpJob = { size: 4096, downloading: false };  // 4 ahead, beyond keep
   q[9].sharpJob = { size: 2048, downloading: true };   // 5 ahead, kept for 2048
   q[0].sharpJob = { size: 2048, downloading: true };   // 4 behind: kept
   p = M.planLoads({ k: 4, dir: 1, v: 0, sharp: 4096, pics: q, sharpInFlight: 3 });
-  assert.deepEqual(p.cancel.sort((a, b) => a - b), [8, 27]);
+  assert.deepEqual(p.cancel.sort((a, b) => a - b), [8, 26]);
   assert.equal(p.startSharp.length, 1, 'cancelling a download frees a slot');
 });
 
