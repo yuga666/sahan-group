@@ -421,6 +421,14 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     assert.equal(pictureUrl(k.file, 4096), '/assets/img/dive/kaze-2048.webp', 'largest local size stands in for 4096');
     for (const w of [512, 1024, 2048]) assert.ok(exists('assets/img/dive/kaze-' + w + '.webp'), w);
     assert.match(pictureUrl(PICTURES[19].file, 512), /^https:\/\/images\.higgs\.ai\//, 'others still from the image host');
+    // dive pictures are square (HERO-SPEC §1): each size is w × w
+    const page = await newPage({ viewport: { width: 800, height: 600 } });
+    await load(page, 'index.html');
+    const dims = await page.evaluate(async () => Promise.all([512, 1024, 2048].map(async (w) => {
+      const b = await createImageBitmap(await (await fetch('/assets/img/dive/kaze-' + w + '.webp')).blob()); return [w, b.width, b.height];
+    })));
+    for (const [w, bw, bh] of dims) { assert.equal(bw, w); assert.equal(bh, w); }
+    await page.close();
   });
 
   await test('Hero is section.dive#top, 220vh tall with a sticky 100vh pin; sections follow in order', async () => {
