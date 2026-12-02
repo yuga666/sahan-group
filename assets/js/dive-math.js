@@ -1,11 +1,11 @@
 /* Pure maths for the endless zoom dive (docs/HERO-SPEC.md §2–§5). No DOM, no WebGL: unit tested in Node
    (tests/dive-math.test.mjs).
 
-   Indexing: pictures are 0-based in code (PICTURES[0] … PICTURES[22]); the spec's table and chapter ranges count
+   Indexing: pictures are 0-based in code (PICTURES[0] … PICTURES[27]); the spec's table and chapter ranges count
    from 1. Position T = k + f puts 0-based picture k on screen, so the opening T = 4.1 shows PICTURES[4] = spec
    picture #5 "The Crown", and the Next card shows PICTURES[5] "Infinity Pool". */
 
-export const N = 23;
+export const N = 28;
 export const START_T = 4.1;
 export const DRIFT = 0.085;          // pictures/s when left alone
 export const MAX_SPEED = 3.2;        // pictures/s either way
@@ -17,6 +17,7 @@ export const DRAG_GAIN = 0.008;      // pictures/s per px dragged
 export const KEY_PUSH = 0.9;
 export const CARD_PUSH = 1.5;
 export const EDGE = 0.03;            // soft edge, fraction of a picture's side
+export const SOFT_EDGE = 0.24;      // wide dissolve edge where a picture is marked soft (the Kaze run)
 export const CLOSE_FROM = 0.72;      // the first layer's edge closes from here to f = 1
 export const FADE_IN = 0.45;         // s, a better version fades in over the one shown
 export const SHARP_MAX_SPEED = 1.4;  // no sharp downloads start above this speed
@@ -65,11 +66,13 @@ export function layerScale(f, j) {
   return Math.pow(2, f - j);
 }
 
-/** Soft edge width (fraction of side) of layer j. Layer 1's edge closes to nothing as f goes 0.72 -> 1. */
-export function edgeWidth(j, f) {
+/** Soft edge width (fraction of side) of layer j: EDGE, or SOFT_EDGE when the picture it sits in is marked
+    soft. Layer 1's edge closes to nothing as f goes 0.72 -> 1. */
+export function edgeWidth(j, f, soft = false) {
   if (j <= 0) return 0;
-  if (j === 1) return EDGE * (1 - smoothstep(CLOSE_FROM, 1, f));
-  return EDGE;
+  const w = soft ? SOFT_EDGE : EDGE;
+  if (j === 1) return w * (1 - smoothstep(CLOSE_FROM, 1, f));
+  return w;
 }
 
 /* ---------- input ---------- */
@@ -81,29 +84,6 @@ export function normalizeWheel(deltaY, deltaMode, pageHeight) {
 export const wheelPush = (px) => clamp(px, -WHEEL_CLAMP, WHEEL_CLAMP) * WHEEL_GAIN;
 /** dy > 0 means dragged upward by dy px (dives in). */
 export const dragPush = (dyUp) => dyUp * DRAG_GAIN;
-
-/* ---------- the cut (one picture that does not hold the next; the Kaze film covers it) ---------- */
-export const CUT_LEAD = 1.25;        // the film starts this far (in pictures) before the cut picture …
-export const FILM_FADE_IN = 0.6;     // s, the film fades in over the dive, which holds still
-export const FILM_HOLD = 4.2;        // s on screen in full before it fades out again …
-export const FILM_MIN = 1.2;         // … or after this, as soon as someone scrolls hard
-export const FILM_SKIP_SPEED = 1.6;  // pictures/s that count as scrolling hard
-export const FILM_FADE_OUT = 0.9;    // s
-
-/** T window the dive must never rest in: from CUT_LEAD before the cut picture c to c + 1 (the next one full
-    screen). Inside it the mismatched next picture shows in c's middle (or c's in its parent's). null: no cut. */
-export function cutWindow(cutIndex) {
-  if (cutIndex == null || cutIndex < 0) return null;
-  return { before: cutIndex - CUT_LEAD, after: cutIndex + 1 };
-}
-
-/** Did a frame's step from prevT to nextT run into the cut? 'fwd' going in from before, 'back' from after. */
-export function cutCrossing(prevT, nextT, win) {
-  if (!win) return null;
-  if (nextT > prevT && prevT < win.before && nextT >= win.before && win.before - prevT < 1) return 'fwd';
-  if (nextT < prevT && prevT > win.after && nextT <= win.after && prevT - win.after < 1) return 'back';
-  return null;
-}
 
 /* ---------- speed physics ---------- */
 export const initialMotion = () => ({ v: DRIFT, dir: 1 });

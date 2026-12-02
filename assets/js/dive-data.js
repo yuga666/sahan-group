@@ -1,13 +1,16 @@
-/* The 23 hero photographs, in dive order. Picture k holds picture k+1 at half size in its exact middle;
-   the last holds the first, with one exception: a picture marked `cut: true` does not hold the next one.
-   The Kaze restaurant film (.dive__film in index.html) covers that cut (see dive-math cutWindow). The Tuscan villa run
-   that used to sit there was taken out at the owner's request (2 Dec 2026).
-   Files are served by the images.higgs.ai proxy (see pictureUrl). */
+/* The 28 hero photographs, in dive order. Picture k holds picture k+1 at half size in its exact middle;
+   the last holds the first. A picture marked `soft: true` lets the next one dissolve in over a wide soft
+   edge instead of a hairline one (dive-math SOFT_EDGE): the Kaze restaurant run (owner request 2 Dec 2026,
+   from the owner's own photos) sits between The Hills and The Jetty this way, with no stop in the dive.
+   Most files are served by the images.higgs.ai proxy; '/…' files (the Kaze photos) are square WebPs on this
+   site in 512/1024/2048 sizes (see pictureUrl). */
 export const PROXY = 'https://images.higgs.ai/?default=1&output=webp&url=';
 export const ORIGIN = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
 export const QUALITY = { 512: 72, 1024: 80, 2048: 78, 4096: 74 };
 
+/* Pictures served from this site ('/…' paths) come in 512/1024/2048 widths; 2048 stands in for 4096. */
 export function pictureUrl(file, w) {
+  if (file.startsWith('/')) return `${file}-${Math.min(w, 2048)}.webp`;
   return PROXY + encodeURIComponent(ORIGIN + file) + '&w=' + w + '&q=' + QUALITY[w];
 }
 
@@ -31,7 +34,12 @@ export const PICTURES = [
   { file: 'hf_20261127_103307_a41621af-980c-4180-9232-e2fd9e3119e0.ed3c1bda28948abd99586c0602520bb8ad8cb91ae00aa2bba1f0ee631ba086dd.png', title: 'Primary Suite', line: 'West-facing bedroom', height: 212 },
   { file: 'hf_20261127_103302_3256e3b1-c800-4a6c-95ad-eacaedc5b44b.6156a6d7066f14ce859f11559ab80dda1ee8d3b7ddbda19f96d7a60076e9e765.png', title: 'The Balcony', line: 'Open to the valley', height: 212 },
   { file: 'hf_20261127_103255_4a21f703-5572-4505-aaba-5ab6333c00d9.27ef53e9b4199e349b17d9325b049ee646599e1fd6fa536185a6e09107a7c32a.png', title: 'The Valley', line: 'Hills beyond the river', height: 204 },
-  { file: 'hf_20261127_103249_5386266d-8f7e-4c97-94fc-b062cefcfa59.8faffc69f496e4debdd710671edc619532e9d0ffcf0af30af5cb6d4527b1ad4f.png', title: 'The Hills', line: 'Vineyards and cypress', height: 168, cut: true },
+  { file: 'hf_20261127_103249_5386266d-8f7e-4c97-94fc-b062cefcfa59.8faffc69f496e4debdd710671edc619532e9d0ffcf0af30af5cb6d4527b1ad4f.png', title: 'The Hills', line: 'Vineyards and cypress', height: 168, soft: true },
+  { file: '/assets/img/dive/kaze-paddy', title: 'Kaze · The Paddy Table', line: 'Lunch over the fields', height: 6, soft: true },
+  { file: '/assets/img/dive/kaze-aerial', title: 'Kaze Restaurant & Pub', line: 'Three floors of timber and glass', height: 30, soft: true },
+  { file: '/assets/img/dive/kaze-skybar', title: 'Sky Bar by Kaze', line: 'Under the glass roof', height: 14, soft: true },
+  { file: '/assets/img/dive/kaze-lounge', title: 'Kaze · Rooftop Lounge', line: 'Lamplight after dark', height: 14, soft: true },
+  { file: '/assets/img/dive/kaze-dining', title: 'Kaze · The Dining Room', line: 'Walnut and warm plaster', height: 6, soft: true },
   { file: 'hf_20261127_103127_bb602cee-b9e9-4d89-9923-d93125f25a0b.75fd6e7123b61ba4f43dd4548837cf87a5461c4262b8e910d0c0fc5a32b55060.png', title: 'The Jetty', line: 'Lantern-lit timber', height: 4 },
   { file: 'hf_20261127_103116_5b7a60c4-e3a1-4f13-82fc-37c5a6da17fd.afd28714cdcf654ce94fcc08e1f121975f0492bdcc64ee5e22f49a1d8c8ed594.png', title: 'Water Pavilion', line: 'Glass on the water', height: 3 },
   { file: 'hf_20261127_103107_57e9046f-b610-4bb7-9c04-b3913e47664c.b7fd69581b6795aa6e08d328111a4aa018e06a529704855abd447603fa5b6a41.png', title: 'Pavilion Lounge', line: 'Timber and linen', height: 3 },

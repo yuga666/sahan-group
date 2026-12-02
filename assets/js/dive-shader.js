@@ -17,7 +17,7 @@ uniform vec3 uMix;                       // how far B has faded in, per layer
 uniform vec3 uZoom;                      // 1, or 1/2^n when a missing picture is drawn from an earlier one's middle
 uniform vec4 uWater0, uWater1, uWater2;  // top, half width, widen, on
 uniform vec2 uRes;
-uniform float uCover, uF, uEdge1, uTime, uWaterOn;
+uniform float uCover, uF, uEdge1, uEdge2, uTime, uWaterOn;
 out vec4 outColor;
 
 float edgeDist(vec2 p) { vec2 q = min(p, 1.0 - p); return min(q.x, q.y); }
@@ -80,7 +80,7 @@ void main() {
   vec2 p0 = d / s0 + 0.5;
   vec2 p1 = d / (s0 * 0.5) + 0.5;
   vec2 p2 = d / (s0 * 0.25) + 0.5;
-  float a2 = layerAlpha(p2, ${g(EDGE)});
+  float a2 = layerAlpha(p2, uEdge2);
   float a1 = layerAlpha(p1, uEdge1);
   vec3 col;
   if (a2 >= 1.0) col = layer(uA2, uB2, uSize2, uMix.z, uWater2, p2, s0 * 0.25, uZoom.z);
