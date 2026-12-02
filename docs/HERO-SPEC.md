@@ -1,6 +1,6 @@
 # Home hero: endless zoom dive (from Yuga's AERIS brief, rebranded for Sahan Group)
 
-Picture data (33 files, titles, card lines, heights, water regions, chapters) lives in `assets/js/dive-data.js`.
+Picture data (25 files, titles, card lines, heights, water regions, chapters) lives in `assets/js/dive-data.js`.
 Image URL = `pictureUrl(file, w)` with w ∈ {512, 1024, 2048, 4096} and q = {72, 80, 78, 74}. Always output=webp,
 default=1. The small card thumbnail uses the 512 px URL of the picture it names. Do not generate or substitute
 other images.
@@ -11,7 +11,7 @@ other images.
   not grow with the number of pictures stacked. Background while loading: #0d1420.
 - Position is one real number T, counted in pictures. T = k + f (k integer, 0 ≤ f < 1). Picture k is drawn
   centred, enlarged by 2^f; picture k+1 over its middle at half that size; k+2 over that at a quarter. Three
-  pictures always take part. Indices wrap around the ring (mod 33), so T can grow or shrink forever.
+  pictures always take part. Indices wrap around the ring (mod 25), so T can grow or shrink forever.
 - Pictures are square and cover the screen: at f = 0 the side of picture k equals max(viewport width, height).
   Everything zooms about the exact centre of the screen.
 - The two pictures laid on top fade out at their edges over 3% of their side (smoothstep), so borders never

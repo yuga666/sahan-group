@@ -1,11 +1,13 @@
-/* The 33 hero photographs, in dive order. Picture k holds picture k+1 at half size in its exact middle;
-   the last holds the first. Files are served by the images.higgs.ai proxy (see pictureUrl). */
+/* The 25 hero photographs, in dive order. Picture k holds picture k+1 at half size in its exact middle;
+   the last holds the first. Files are served by the images.higgs.ai proxy (see pictureUrl).
+   The restaurant and water-factory run (owner request 2 Dec 2026, made in Higgsfield) sits between Primary Suite
+   and The Jetty; the villa run and its valley approach were taken out. Those newer files are full URLs. */
 export const PROXY = 'https://images.higgs.ai/?default=1&output=webp&url=';
 export const ORIGIN = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
 export const QUALITY = { 512: 72, 1024: 80, 2048: 78, 4096: 74 };
 
 export function pictureUrl(file, w) {
-  return PROXY + encodeURIComponent(ORIGIN + file) + '&w=' + w + '&q=' + QUALITY[w];
+  return PROXY + encodeURIComponent(file.startsWith('https://') ? file : ORIGIN + file) + '&w=' + w + '&q=' + QUALITY[w];
 }
 
 /* water: { top, half, widen } as fractions — see docs/HERO-SPEC.md §2 "Still water breathes". */
@@ -26,19 +28,11 @@ export const PICTURES = [
   { file: 'hf_20261127_103321_c14b5a5c-82b6-48a0-89d6-7f84708e7e04.aa8d0acc27b9dae373c13c542bed30a5aaaa5b69332244d10208d0fc60c47c49.png', title: 'The Library', line: 'Walnut shelving', height: 212 },
   { file: 'hf_20261127_103315_e3640c3e-4a2e-4e6f-8254-16efdc1ff463.8716d8af271b7f31ae7de1345b2a7df5c90defc08410746e44b3bab85ce1bab1.png', title: 'Suite Door', line: 'Library to suite', height: 212 },
   { file: 'hf_20261127_103307_a41621af-980c-4180-9232-e2fd9e3119e0.ed3c1bda28948abd99586c0602520bb8ad8cb91ae00aa2bba1f0ee631ba086dd.png', title: 'Primary Suite', line: 'West-facing bedroom', height: 212 },
-  { file: 'hf_20261127_103302_3256e3b1-c800-4a6c-95ad-eacaedc5b44b.6156a6d7066f14ce859f11559ab80dda1ee8d3b7ddbda19f96d7a60076e9e765.png', title: 'The Balcony', line: 'Open to the valley', height: 212 },
-  { file: 'hf_20261127_103255_4a21f703-5572-4505-aaba-5ab6333c00d9.27ef53e9b4199e349b17d9325b049ee646599e1fd6fa536185a6e09107a7c32a.png', title: 'The Valley', line: 'Hills beyond the river', height: 204 },
-  { file: 'hf_20261127_103249_5386266d-8f7e-4c97-94fc-b062cefcfa59.8faffc69f496e4debdd710671edc619532e9d0ffcf0af30af5cb6d4527b1ad4f.png', title: 'The Hills', line: 'Vineyards and cypress', height: 168 },
-  { file: 'hf_20261127_103243_ad090375-a654-4851-83b4-b26b90eb27a9.c20bc1fa80f64f1ad336ecccdf5310128a82e4bb437c0e94f17d511bcc4e274f.png', title: 'Hilltop Estate', line: 'Cypress-lined drive', height: 96 },
-  { file: 'hf_20261127_103236_99475e3a-d4ab-47ca-9945-f4b21aafe62e.065f0039bffc1ab74730bf462418842af5a34e2fbae61f527a125293107a4569.png', title: 'The Villa', line: 'Stone, oak and olive', height: 44 },
-  { file: 'hf_20261127_103223_6002d5b4-d51c-450c-87c1-44d5090bc5d4.9bc66429a612d621eb0c41221100b8027d8db0231bfbf6056d632f6ca8e9207c.png', title: 'Front Door', line: 'Oak, three metres tall', height: 42 },
-  { file: 'hf_20261127_103216_3b404b5b-581b-417d-a05a-26545aa2f8bb.563cae22dc1bdb146848414e5136f84b815a9878b2091c7c6bc916b8740cb5e0.png', title: 'Entrance Hall', line: 'Limestone and iron', height: 42 },
-  { file: 'hf_20261127_103209_4170fd84-8e5c-47c9-b789-1f2d154d103a.f2e0f08b4230f4dbc7b8fc250295c9d88495baaddfd53a725369554cf5bc02b4.png', title: 'Courtyard Door', line: 'Hall to courtyard', height: 42 },
-  { file: 'hf_20261127_103203_50a076f1-d8f7-40e4-ab36-0eb82f5fdbc9.116cbbde90a17ede5704100456896343237b0cda7696310feb04d9e04f9975c5.png', title: 'The Courtyard', line: 'Reflecting pool', height: 42 },
-  { file: 'hf_20261127_103155_bc51a92b-9f5f-4af0-9fc6-84abfc30e1ca.24a7e1cea248c88bd56419b7619ce1db324349720799128b47a9a1898e0b1fa9.png', title: 'The Loggia', line: 'Jasmine and lantern light', height: 42 },
-  { file: 'hf_20261127_103149_9c415bc5-709e-42e1-9ad3-5266a1a14cc6.cec9755c9e7b73f9212092dbbc0716c591380b7ea6d1a1d7aed4cff9d0ad6225.png', title: 'Garden Salon', line: 'Vaulted plaster ceiling', height: 42 },
-  { file: 'hf_20261127_103140_fce451c0-31d1-43c6-899f-b186b84224e3.b6b486a4dd3f5e09b0985d77506799e516b8871ada3a991c752678b0677158b7.png', title: 'Garden Doors', line: 'Steel and glass', height: 42 },
-  { file: 'hf_20261127_103134_58cdac9d-4ee1-404d-9d77-da1eec44a0b5.cfa4454e6b5afeddc7d0ca0f7b2fd783ac703d8846c7531c5803181ab0788e46.png', title: 'Terraced Garden', line: 'Steps down to the water', height: 30 },
+  { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/b2f2ec57-0507-4cc6-acec-462147da4081.jpg', title: 'The Balcony', line: 'Open to the paddy fields', height: 212 },
+  { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/bb7ded4d-c1dc-4921-934c-a141f1bc7dc5.jpg', title: 'The Restaurant', line: 'Rooftop bar over the paddy', height: 12 },
+  { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/6d0f93d7-b17a-4965-969b-bb0fe195c0eb.jpg', title: 'Restaurant Dining', line: 'Candlelight and teak', height: 8 },
+  { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/2ab5f7cf-f6e2-42c6-983f-10dabba5cb86.jpg', title: 'Sahan Water', line: 'Spring water from the tea hills', height: 4 },
+  { file: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3C24Ie8hEKIjMiHDRuGFRfRDdTM/000c123e-6fe8-418e-914c-fc35a4ce8ef2.jpg', title: 'Bottling Hall', line: 'Bottled at the source', height: 4 },
   { file: 'hf_20261127_103127_bb602cee-b9e9-4d89-9923-d93125f25a0b.75fd6e7123b61ba4f43dd4548837cf87a5461c4262b8e910d0c0fc5a32b55060.png', title: 'The Jetty', line: 'Lantern-lit timber', height: 4 },
   { file: 'hf_20261127_103116_5b7a60c4-e3a1-4f13-82fc-37c5a6da17fd.afd28714cdcf654ce94fcc08e1f121975f0492bdcc64ee5e22f49a1d8c8ed594.png', title: 'Water Pavilion', line: 'Glass on the water', height: 3 },
   { file: 'hf_20261127_103107_57e9046f-b610-4bb7-9c04-b3913e47664c.b7fd69581b6795aa6e08d328111a4aa018e06a529704855abd447603fa5b6a41.png', title: 'Pavilion Lounge', line: 'Timber and linen', height: 3 },
