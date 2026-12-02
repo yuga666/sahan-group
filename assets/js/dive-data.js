@@ -1,7 +1,8 @@
-/* The 28 hero photographs, in dive order. Picture k holds picture k+1 at half size in its exact middle;
-   the last holds the first. A picture marked `soft: true` lets the next one dissolve in over a wide soft
-   edge instead of a hairline one (dive-math SOFT_EDGE): the Kaze restaurant run (owner request 2 Dec 2026,
-   from the owner's own photos) sits between The Hills and The Jetty this way, with no stop in the dive.
+/* The 25 hero photographs, in dive order. Picture k holds picture k+1 at half size in its exact middle;
+   the last holds the first. A picture marked `soft: true` does not hold the next one: the next one dissolves
+   in over it as the zoom nears it (dive-math softFade), so the dive never stops. The Kaze restaurant run
+   (owner request 2 Dec 2026, from the owner's own photos) sits between Primary Suite and The Jetty this way;
+   the Tuscan villa run and its approach (Balcony, Valley, Hills) were taken out.
    Most files are served by the images.higgs.ai proxy; '/…' files (the Kaze photos) are square WebPs on this
    site in 512/1024/2048 sizes (see pictureUrl). */
 export const PROXY = 'https://images.higgs.ai/?default=1&output=webp&url=';
@@ -31,10 +32,7 @@ export const PICTURES = [
   { file: 'hf_20261127_103328_5a5f7ff9-f244-4e6d-9875-728ec5388c05.0cb20612a8c336cb197200088b1c3589f7fb6b522fa6355201a35a5516983d1f.png', title: 'Library Door', line: 'Bronze-edged stone', height: 212 },
   { file: 'hf_20261127_103321_c14b5a5c-82b6-48a0-89d6-7f84708e7e04.aa8d0acc27b9dae373c13c542bed30a5aaaa5b69332244d10208d0fc60c47c49.png', title: 'The Library', line: 'Walnut shelving', height: 212 },
   { file: 'hf_20261127_103315_e3640c3e-4a2e-4e6f-8254-16efdc1ff463.8716d8af271b7f31ae7de1345b2a7df5c90defc08410746e44b3bab85ce1bab1.png', title: 'Suite Door', line: 'Library to suite', height: 212 },
-  { file: 'hf_20261127_103307_a41621af-980c-4180-9232-e2fd9e3119e0.ed3c1bda28948abd99586c0602520bb8ad8cb91ae00aa2bba1f0ee631ba086dd.png', title: 'Primary Suite', line: 'West-facing bedroom', height: 212 },
-  { file: 'hf_20261127_103302_3256e3b1-c800-4a6c-95ad-eacaedc5b44b.6156a6d7066f14ce859f11559ab80dda1ee8d3b7ddbda19f96d7a60076e9e765.png', title: 'The Balcony', line: 'Open to the valley', height: 212 },
-  { file: 'hf_20261127_103255_4a21f703-5572-4505-aaba-5ab6333c00d9.27ef53e9b4199e349b17d9325b049ee646599e1fd6fa536185a6e09107a7c32a.png', title: 'The Valley', line: 'Hills beyond the river', height: 204 },
-  { file: 'hf_20261127_103249_5386266d-8f7e-4c97-94fc-b062cefcfa59.8faffc69f496e4debdd710671edc619532e9d0ffcf0af30af5cb6d4527b1ad4f.png', title: 'The Hills', line: 'Vineyards and cypress', height: 168, soft: true },
+  { file: 'hf_20261127_103307_a41621af-980c-4180-9232-e2fd9e3119e0.ed3c1bda28948abd99586c0602520bb8ad8cb91ae00aa2bba1f0ee631ba086dd.png', title: 'Primary Suite', line: 'West-facing bedroom', height: 212, soft: true },
   { file: '/assets/img/dive/kaze-paddy', title: 'Kaze · The Paddy Table', line: 'Lunch over the fields', height: 6, soft: true },
   { file: '/assets/img/dive/kaze-aerial', title: 'Kaze Restaurant & Pub', line: 'Three floors of timber and glass', height: 30, soft: true },
   { file: '/assets/img/dive/kaze-skybar', title: 'Sky Bar by Kaze', line: 'Under the glass roof', height: 14, soft: true },

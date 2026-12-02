@@ -604,8 +604,8 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
   });
 
   await test('The villa frames are gone; the Kaze run (owner photos, served from this site) dissolves in with no stop (owner request 2 Dec)', async () => {
-    assert.equal(PICTURES.length, 28);
-    assert.ok(!PICTURES.some((p) => /Villa|Loggia|Hilltop|Courtyard/.test(p.title)), 'villa run removed');
+    assert.equal(PICTURES.length, 25);
+    assert.ok(!PICTURES.some((p) => /Villa|Loggia|Hilltop|Courtyard|Hills|Valley|Balcony/.test(p.title)), 'villa run removed');
     const kaze = PICTURES.filter((p) => p.file.startsWith('/assets/img/dive/kaze-'));
     assert.equal(kaze.length, 5);
     for (const k of kaze) {
@@ -625,7 +625,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
   });
 
   await test('A few pictures failing: the dive still runs (missing ones drawn from the picture before)', async () => {
-    const page = await newPage({ viewport: { width: 1440, height: 900 }, failImages: [6, 26] });
+    const page = await newPage({ viewport: { width: 1440, height: 900 }, failImages: [6, 25] });
     await load(page, 'index.html');
     await diveReady(page);
     const [r, g, b] = await pixel(page, 720, 450);

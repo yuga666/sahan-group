@@ -1,11 +1,11 @@
 /* Pure maths for the endless zoom dive (docs/HERO-SPEC.md §2–§5). No DOM, no WebGL: unit tested in Node
    (tests/dive-math.test.mjs).
 
-   Indexing: pictures are 0-based in code (PICTURES[0] … PICTURES[27]); the spec's table and chapter ranges count
+   Indexing: pictures are 0-based in code (PICTURES[0] … PICTURES[24]); the spec's table and chapter ranges count
    from 1. Position T = k + f puts 0-based picture k on screen, so the opening T = 4.1 shows PICTURES[4] = spec
    picture #5 "The Crown", and the Next card shows PICTURES[5] "Infinity Pool". */
 
-export const N = 28;
+export const N = 25;
 export const START_T = 4.1;
 export const DRIFT = 0.085;          // pictures/s when left alone
 export const MAX_SPEED = 3.2;        // pictures/s either way
@@ -17,7 +17,8 @@ export const DRAG_GAIN = 0.008;      // pictures/s per px dragged
 export const KEY_PUSH = 0.9;
 export const CARD_PUSH = 1.5;
 export const EDGE = 0.03;            // soft edge, fraction of a picture's side
-export const SOFT_EDGE = 0.24;      // wide dissolve edge where a picture is marked soft (the Kaze run)
+export const SOFT_EDGE = 0.12;      // softer edge on a picture dissolving in over a soft one (the Kaze run) …
+export const SOFT_FADE_FROM = 0.5;  // … which fades in from f = 0.5, in full by f = 1 (when it covers the screen)
 export const CLOSE_FROM = 0.72;      // the first layer's edge closes from here to f = 1
 export const FADE_IN = 0.45;         // s, a better version fades in over the one shown
 export const SHARP_MAX_SPEED = 1.4;  // no sharp downloads start above this speed
@@ -73,6 +74,13 @@ export function edgeWidth(j, f, soft = false) {
   const w = soft ? SOFT_EDGE : EDGE;
   if (j === 1) return w * (1 - smoothstep(CLOSE_FROM, 1, f));
   return w;
+}
+
+/** How far layer j has faded in. Over a soft picture the next one fades in from f 0.5 to 1; anything drawn
+    inside it fades with it, and nothing shows inside a soft picture's middle until then. */
+export function softFade(f, softK, softK1) {
+  const a1 = softK ? smoothstep(SOFT_FADE_FROM, 1, f) : 1;
+  return { a1, a2: softK1 ? 0 : a1 };
 }
 
 /* ---------- input ---------- */

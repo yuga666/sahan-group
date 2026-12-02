@@ -6,7 +6,7 @@
    middle at half that size and PICTURES[k+2] at a quarter. T opens at 4.1 = PICTURES[4], spec picture #5
    "The Crown". The text over the hero is a fixed Sahan intro in index.html (no chapter swaps).
 
-   Pictures marked soft (the Kaze run) let the next one dissolve in over a wide edge (dive-math SOFT_EDGE).
+   Pictures marked soft (the Kaze run) do not hold the next one: it dissolves in over them (dive-math softFade).
 
    Read-only test hook: the section carries data-state (loading | ready | fallback), data-t (T, a few times a
    second) and data-running (1 while the render loop runs). Nothing on window.
@@ -66,7 +66,7 @@ function init(root) {
   if (prog) {
     gl.useProgram(prog);
     for (const n of ['uA0', 'uB0', 'uA1', 'uB1', 'uA2', 'uB2', 'uSize0', 'uSize1', 'uSize2', 'uMix', 'uZoom', 'uWater0', 'uWater1', 'uWater2',
-      'uRes', 'uCover', 'uF', 'uEdge1', 'uEdge2', 'uTime', 'uWaterOn']) U[n] = gl.getUniformLocation(prog, n);
+      'uRes', 'uCover', 'uF', 'uEdge1', 'uEdge2', 'uFade1', 'uFade2', 'uTime', 'uWaterOn']) U[n] = gl.getUniformLocation(prog, n);
     ['uA0', 'uB0', 'uA1', 'uB1', 'uA2', 'uB2'].forEach((n, i) => gl.uniform1i(U[n], i));
     gl.bindVertexArray(gl.createVertexArray());
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
@@ -351,8 +351,12 @@ function init(root) {
     gl.uniform2f(U.uRes, canvas.width, canvas.height);
     gl.uniform1f(U.uCover, Math.max(canvas.width, canvas.height));
     gl.uniform1f(U.uF, f);
-    gl.uniform1f(U.uEdge1, M.edgeWidth(1, f, !!PICTURES[M.wrapIndex(k)].soft));
-    gl.uniform1f(U.uEdge2, M.edgeWidth(2, f, !!PICTURES[M.wrapIndex(k + 1)].soft));
+    const softK = !!PICTURES[M.wrapIndex(k)].soft, softK1 = !!PICTURES[M.wrapIndex(k + 1)].soft;
+    const fade = M.softFade(f, softK, softK1);
+    gl.uniform1f(U.uEdge1, M.edgeWidth(1, f, softK));
+    gl.uniform1f(U.uEdge2, M.edgeWidth(2, f, softK1));
+    gl.uniform1f(U.uFade1, fade.a1);
+    gl.uniform1f(U.uFade2, fade.a2);
     gl.uniform1f(U.uTime, (now / 1000) % 1000);
     gl.uniform1f(U.uWaterOn, reduced ? 0 : 1);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
