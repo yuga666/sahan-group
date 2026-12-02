@@ -6,8 +6,12 @@
    middle at half that size and PICTURES[k+2] at a quarter. T opens at 4.1 = PICTURES[4], spec picture #5
    "The Crown". The text over the hero is a fixed Sahan intro in index.html (no chapter swaps).
 
+   The cut: one picture (data `cut: true`, The Hills) does not hold the next. The dive never rests in the window
+   around it; running into it fades in the Kaze film over the dive, jumps T to the other side while the film
+   covers the screen, then fades the film out (dive-math cutWindow / cutCrossing).
+
    Read-only test hook: the section carries data-state (loading | ready | fallback), data-t (T, a few times a
-   second) and data-running (1 while the render loop runs). Nothing on window.
+   second), data-running (1 while the render loop runs) and data-film (idle | in | hold | out). Nothing on window.
    ========================================================================== */
 import { PICTURES, pictureUrl } from './dive-data.js?v=20261202';
 import * as M from './dive-math.js?v=20261202';
@@ -20,6 +24,7 @@ function init(root) {
   const ui = {
     ruler: $('.dive__ruler'), dot: $('.dive__ruler-dot'),
     loader: $('.dive__loader'), fill: $('.dive__loader-fill'), fallbackImg: $('.dive__fallback-img'),
+    film: $('.dive__film'), video: $('.dive__film-video'),
   };
   const reducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
   let reduced = reducedMQ.matches;
@@ -36,6 +41,45 @@ function init(root) {
   let raf = 0, last = 0, lastT = 0, lastSched = 0;
   let deltas = [], uploadedLastFrame = false; // refresh estimate (median of recent frames, upload frames left out)
   const setState = (s) => { if (root.dataset.state !== s) root.dataset.state = s; };
+
+  /* ---------- the Kaze film over the cut ---------- */
+  const cutWin = ui.film ? M.cutWindow(PICTURES.findIndex((p) => p.cut)) : null;
+  const film = { phase: 'idle', at: 0, dir: 1 };
+  root.dataset.film = 'idle';
+  function setFilm(phase, now) {
+    film.phase = phase; film.at = now; root.dataset.film = phase;
+    root.classList.toggle('is-film', phase === 'in' || phase === 'hold');
+  }
+  function playFilm() {
+    const v = ui.video;
+    if (!v || reduced) return; // reduced motion: the poster still stands in
+    try { v.currentTime = 0; } catch (e) { /* not loaded yet */ }
+    const p = v.play();
+    if (p && p.catch) p.catch(() => {}); // blocked or failed: the poster stays up
+  }
+  /** One frame of the film. Returns the T to use: held still under the film, jumped across the cut. */
+  function stepFilm(prevT, nextT, now) {
+    if (!cutWin) return nextT;
+    const age = (now - film.at) / 1000;
+    if (film.phase === 'in') {
+      if (age < M.FILM_FADE_IN) return prevT;
+      setFilm('hold', now);
+      return film.dir > 0 ? cutWin.after : cutWin.before; // fully covered: cross the cut
+    }
+    if (film.phase === 'hold') {
+      const impatient = age > M.FILM_MIN && Math.abs(motion.v) > M.FILM_SKIP_SPEED;
+      if (age < M.FILM_HOLD && !impatient) return prevT;
+      setFilm('out', now);
+      return prevT;
+    }
+    if (film.phase === 'out' && age > M.FILM_FADE_OUT) { setFilm('idle', now); if (ui.video) ui.video.pause(); }
+    const hit = M.cutCrossing(prevT, nextT, cutWin);
+    if (!hit) return nextT;
+    film.dir = hit === 'fwd' ? 1 : -1;
+    setFilm('in', now);
+    playFilm();
+    return hit === 'fwd' ? cutWin.before : cutWin.after;
+  }
 
   /* ---------- UI: height ruler ---------- */
   let hShown = PICTURES[4].height;
@@ -365,7 +409,9 @@ function init(root) {
     const dt = Math.min(0.25, dtMs / 1000); // a long hitch never jumps the dive
     if (live) {
       motion = M.stepMotion(motion, dt, { reduced, paused });
-      T = ((T + motion.v * dt) % M.N + M.N) % M.N;
+      const next = T + motion.v * dt;
+      T = stepFilm(T, next, now);
+      T = ((T % M.N) + M.N) % M.N;
     }
     uploadedLastFrame = pump();
     if (live && now - lastSched > 120) { lastSched = now; schedule(); }
@@ -377,10 +423,12 @@ function init(root) {
   function start() {
     if (running || failed || !prog) return;
     running = true; last = 0; root.dataset.running = '1';
+    if (film.phase === 'in' || film.phase === 'hold') playFilm();
     raf = requestAnimationFrame(frame);
   }
   function stop() {
     running = false; root.dataset.running = '0';
+    if (ui.video) ui.video.pause();
     if (raf) cancelAnimationFrame(raf);
     raf = 0;
   }
@@ -390,6 +438,7 @@ function init(root) {
   function goLive() {
     if (failed) return;
     live = true;
+    if (ui.video && !isPhone) ui.video.preload = 'auto'; // the film is ready long before the dive reaches it
     clearTimeout(giveUp);
     setState('ready');
     kick();

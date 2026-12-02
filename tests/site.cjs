@@ -410,27 +410,6 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     }, shot);
   }
 
-  await test('The villa picture is replaced by the Kaze restaurant, served from this site (owner request 2 Dec)', async () => {
-    assert.equal(PICTURES.length, 33);
-    assert.ok(!PICTURES.some((p) => p.title === 'The Villa'), 'villa gone');
-    const k = PICTURES[20];
-    assert.equal(k.title, 'Kaze Restaurant & Pub');
-    assert.equal(pictureUrl(k.file, 512), '/assets/img/dive/kaze-512.webp');
-    assert.equal(pictureUrl(k.file, 1024), '/assets/img/dive/kaze-1024.webp');
-    assert.equal(pictureUrl(k.file, 2048), '/assets/img/dive/kaze-2048.webp');
-    assert.equal(pictureUrl(k.file, 4096), '/assets/img/dive/kaze-2048.webp', 'largest local size stands in for 4096');
-    for (const w of [512, 1024, 2048]) assert.ok(exists('assets/img/dive/kaze-' + w + '.webp'), w);
-    assert.match(pictureUrl(PICTURES[19].file, 512), /^https:\/\/images\.higgs\.ai\//, 'others still from the image host');
-    // dive pictures are square (HERO-SPEC §1): each size is w × w
-    const page = await newPage({ viewport: { width: 800, height: 600 } });
-    await load(page, 'index.html');
-    const dims = await page.evaluate(async () => Promise.all([512, 1024, 2048].map(async (w) => {
-      const b = await createImageBitmap(await (await fetch('/assets/img/dive/kaze-' + w + '.webp')).blob()); return [w, b.width, b.height];
-    })));
-    for (const [w, bw, bh] of dims) { assert.equal(bw, w); assert.equal(bh, w); }
-    await page.close();
-  });
-
   await test('Hero is section.dive#top, 220vh tall with a sticky 100vh pin; sections follow in order', async () => {
     const page = await newPage({ viewport: { width: 1440, height: 900 } });
     await load(page, 'index.html');
@@ -624,14 +603,39 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     await page.close();
   });
 
-  await test('A few pictures failing: the dive still runs (missing ones drawn from the picture before)', async () => {
-    const page = await newPage({ viewport: { width: 1440, height: 900 }, failImages: [6, 21] });
-    // the Kaze picture (#20) is served from this site: fail it too, so a local miss is covered
-    const kazeHits = [];
-    await page.route('**/assets/img/dive/kaze-*', (r) => { kazeHits.push(r.request().url()); return r.abort(); });
+  await test('The villa frames are gone; running into the cut plays the Kaze film and lands on The Jetty (owner request 2 Dec)', async () => {
+    assert.equal(PICTURES.length, 23);
+    assert.ok(!PICTURES.some((p) => /Villa|Loggia|Hilltop|Courtyard/.test(p.title)), 'villa run removed');
+    for (const f of ['kaze-orbit.mp4', 'kaze-orbit.webm', 'kaze-orbit-poster.webp']) assert.ok(exists('assets/video/' + f), f);
+    const html = read('index.html');
+    assert.match(html, /<video class="dive__film-video" muted playsinline loop preload="none"/);
+    const page = await newPage({ viewport: { width: 1440, height: 900 } });
     await load(page, 'index.html');
     await diveReady(page);
-    assert.ok(kazeHits.length > 0, 'Kaze request was made and failed');
+    const log = await page.evaluate(() => new Promise((res) => {
+      const root = document.querySelector('.dive'); const out = []; let held = false;
+      const iv = setInterval(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' })), 150);
+      const film = document.querySelector('.dive__film');
+      const obs = new MutationObserver(() => {
+        out.push({ t: +root.dataset.t, film: root.dataset.film, shown: root.classList.contains('is-film') });
+        if (root.dataset.film === 'hold' && !held) { held = true; clearInterval(iv); out.push({ op: getComputedStyle(film).visibility }); }
+        if (held && root.dataset.film === 'idle') { obs.disconnect(); res(out); }
+      });
+      obs.observe(root, { attributes: true, attributeFilter: ['data-t', 'data-film', 'class'] });
+      setTimeout(() => { clearInterval(iv); obs.disconnect(); res(out); }, 30000);
+    }));
+    const phases = log.filter((e) => e.film).map((e) => e.film).filter((f, i, a) => f !== a[i - 1]);
+    assert.deepEqual(phases.slice(phases.indexOf('in')), ['in', 'hold', 'out', 'idle'], JSON.stringify(phases));
+    assert.ok(log.some((e) => e.op === 'visible'), 'film is shown');
+    for (const e of log) if (e.film === 'idle' && e.t) assert.ok(!(e.t > 16.76 && e.t < 18.99), 'dive rested in the cut at T ' + e.t);
+    assert.ok(log.some((e) => e.film === 'out' && e.t >= 19), 'lands on The Jetty (T >= 19)');
+    await page.close();
+  });
+
+  await test('A few pictures failing: the dive still runs (missing ones drawn from the picture before)', async () => {
+    const page = await newPage({ viewport: { width: 1440, height: 900 }, failImages: [6, 20] });
+    await load(page, 'index.html');
+    await diveReady(page);
     const [r, g, b] = await pixel(page, 720, 450);
     assert.ok(Math.abs(r - 13) + Math.abs(g - 20) + Math.abs(b - 32) > 30, 'centre is drawn: ' + [r, g, b]);
     await page.close();

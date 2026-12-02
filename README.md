@@ -56,7 +56,7 @@ Use `/admin/`: connect with a GitHub fine-grained token that has *Contents: read
 
 ## Home hero images
 
-The hero dive loads its pictures through the `images.higgs.ai` proxy (see `PROXY` in `assets/js/dive-data.js`), except pictures whose `file` starts with `/`, which are square WebPs served from this site at `<file>-512/1024/2048.webp` (2048 also stands in for 4096; the Kaze photo in `assets/img/dive/` is one). The site depends on that host being reachable: it is allowed in the CSP (`img-src`, `connect-src`) in `netlify.toml`. If the host changes, update `dive-data.js`, the `index.html` thumbnail and the CSP together. If the pictures fail to load, the page keeps working without the dive.
+The hero dive loads its pictures through the `images.higgs.ai` proxy (see `PROXY` in `assets/js/dive-data.js`). The site depends on that host being reachable: it is allowed in the CSP (`img-src`, `connect-src`) in `netlify.toml`. If the host changes, update `dive-data.js`, the `index.html` thumbnail and the CSP together. If the pictures fail to load, the page keeps working without the dive.
 
 ## Careers form: Netlify setup
 
