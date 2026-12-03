@@ -7,11 +7,11 @@
       "also": "and Sahan Homes",
       "sector": "Construction & homes",
       "tagline": "Twenty-five years of building, from factories and schools to the homes families grow up in.",
-      "image": "assets/img/eng-site.webp",
-      "imageAlt": "Engineers in hard hats looking over a large construction site",
+      "image": "assets/img/eng-team.webp",
+      "imageAlt": "Our site engineers in hard hats and safety vests reviewing building plans",
       "gallery": [
-        { "src": "assets/img/eng-plans.webp", "alt": "An engineer marking up building plans" },
-        { "src": "assets/img/construction-warehouse.webp", "alt": "Inside a tall, fully stocked warehouse" }
+        { "src": "assets/img/eng-retail-poster.webp", "alt": "Planning to build your clothing store? We build retail spaces that stand out", "fit": "whole" },
+        { "src": "assets/img/eng-apartment-poster.webp", "alt": "Looking to build a mini apartment? We build on your land", "fit": "whole" }
       ],
       "logo": "assets/img/logos/sahan-homes.webp",
       "logoAlt": "Sahan Homes logo",
@@ -38,11 +38,11 @@
       "name": "Kaze Restaurant & Pub",
       "sector": "Restaurant & pub",
       "tagline": "Chinese and Sri Lankan favourites, private rooms and a lively pub in the heart of Gampaha.",
-      "image": "assets/img/fb-dining.webp",
-      "imageAlt": "A warm, wood-panelled dining room set for dinner",
+      "image": "assets/img/kaze-dining.webp",
+      "imageAlt": "Inside Kaze: dark timber tables set for dinner under warm spotlights",
       "gallery": [
-        { "src": "assets/img/fb-bar.webp", "alt": "The bar, lit with hanging lamps" },
-        { "src": "assets/img/fb-private.webp", "alt": "A private dining room with a long table" }
+        { "src": "assets/img/kaze-fried-rice-poster.webp", "alt": "Best fried rice in Gampaha: Kaze Restaurant & Pub, call 076 818 6454", "fit": "whole" },
+        { "src": "assets/img/kaze-rooftop.webp", "alt": "Kaze's rooftop lounge at night, white-cushioned rattan sofas by the railing" }
       ],
       "logo": "assets/img/logos/kaze.webp",
       "logoAlt": "Kaze Restaurant & Pub logo",
