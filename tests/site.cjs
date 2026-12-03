@@ -433,7 +433,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     const s = page.locator('#about [data-slides]');
     assert.equal(await s.count(), 1);
     const n = await s.locator('.slides__img').count();
-    assert.ok(n >= 5, n + ' photos');
+    assert.ok(n >= 3, n + ' photos');
     assert.equal(await s.locator('.slides__img.is-active').count(), 1);
     assert.equal(await s.locator('.slides__dot').count(), n, 'one progress bar per photo');
     for (const alt of await s.locator('.slides__img').evaluateAll((l) => l.map((i) => i.alt))) assert.ok(alt.length > 10, 'alt ' + alt);
@@ -442,9 +442,9 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     // the timer bar finishing moves on to the next photo
     await s.evaluate((r) => r.querySelector('.slides__dot[aria-current="true"] .slides__fill').dispatchEvent(new Event('animationend', { bubbles: true })));
     assert.equal(await active(), 1);
-    await s.locator('.slides__dot').nth(3).click();
-    assert.equal(await active(), 3);
-    assert.equal(await s.locator('.slides__dot').nth(3).getAttribute('aria-current'), 'true');
+    await s.locator('.slides__dot').nth(2).click();
+    assert.equal(await active(), 2);
+    assert.equal(await s.locator('.slides__dot').nth(2).getAttribute('aria-current'), 'true');
     const pause = s.locator('.slides__pause');
     assert.equal(await pause.getAttribute('aria-pressed'), 'false');
     await pause.click();

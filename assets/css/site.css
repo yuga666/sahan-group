@@ -222,7 +222,7 @@ body:has(.dive) .site-header:not(.is-solid) {
 .about__grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(40px, 6vw, 96px); align-items: center; }
 .about__media { position: relative; }
 .about__badge {
-  position: absolute; left: -14px; top: 28px; display: grid; place-items: center; width: 118px; height: 118px; border-radius: 50%;
+  position: absolute; right: -14px; top: -64px; display: grid; place-items: center; width: 118px; height: 118px; border-radius: 50%;
   background: var(--sun); color: var(--night); text-align: center; box-shadow: var(--shadow); transform: rotate(-8deg); z-index: 4;
 }
 .about__badge b { display: block; font: 400 2.2rem/1 var(--font-display); }
@@ -503,7 +503,7 @@ body:has(.dive) .site-header:not(.is-solid) {
   .stat + .stat { padding-left: 16px; }
   .vdialog { width: 100%; max-height: 100dvh; height: 100dvh; border-radius: 0; }
   .vdialog__scroll { max-height: 100dvh; }
-  .about__badge { width: 96px; height: 96px; left: -6px; }
+  .about__badge { width: 96px; height: 96px; right: -6px; top: -52px; }
   .about__badge b { font-size: 1.8rem; }
 }
 
