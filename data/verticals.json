@@ -96,11 +96,9 @@
       "name": "Invest Lanka",
       "sector": "Financial services",
       "tagline": "Fair, friendly finance — personal loans, gold loans and leasing for three-wheelers and motorcycles.",
-      "image": "assets/img/finance-gold.webp",
-      "imageAlt": "Gold bars glowing in warm light",
-      "gallery": [
-        { "src": "assets/img/finance-desk.webp", "alt": "Two people going through paperwork at a desk" }
-      ],
+      "image": "assets/img/finance-growth.webp",
+      "imageAlt": "Small trees growing on rising stacks of coins",
+      "gallery": [],
       "logo": "assets/img/logos/invest-lanka.webp",
       "logoAlt": "Invest Lanka logo",
       "logoBg": "#ffffff",
