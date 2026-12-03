@@ -9,9 +9,9 @@
    Read-only test hook: the section carries data-state (loading | ready | fallback), data-t (T, a few times a
    second) and data-running (1 while the render loop runs). Nothing on window.
    ========================================================================== */
-import { PICTURES, pictureUrl } from './dive-data.js?v=20261201';
-import * as M from './dive-math.js?v=20261201';
-import { VERT, FRAG } from './dive-shader.js?v=20261201';
+import { PICTURES, pictureUrl } from './dive-data.js?v=20261202';
+import * as M from './dive-math.js?v=20261202';
+import { VERT, FRAG } from './dive-shader.js?v=20261202';
 
 
 function init(root) {

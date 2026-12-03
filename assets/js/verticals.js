@@ -5,7 +5,7 @@
    DOM methods and textContent, never innerHTML, and every image path, phone
    number and link is checked before it reaches the page.
    ========================================================================== */
-import { observeReveals } from './site.js?v=20261201';
+import { observeReveals } from './site.js?v=20261202';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const str = (v) => (typeof v === 'string' ? v.trim() : '');

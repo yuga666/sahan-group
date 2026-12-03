@@ -303,10 +303,10 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     }
   });
 
-  await test('CSS and JS links are cache-busted with ?v=20261201; old styles.css / main.js are not used by the site', async () => {
+  await test('CSS and JS links are cache-busted with ?v=20261202; old styles.css / main.js are not used by the site', async () => {
     for (const p of PAGES) {
       const t = read(p);
-      for (const m of t.matchAll(/(?:href|src)="([^"]+\.(?:css|js)[^"]*)"/g)) assert.match(m[1], /\?v=20261201$/, p + ' ' + m[1]);
+      for (const m of t.matchAll(/(?:href|src)="([^"]+\.(?:css|js)[^"]*)"/g)) assert.match(m[1], /\?v=20261202$/, p + ' ' + m[1]);
       assert.ok(!/styles\.css|main\.js/.test(t), p + ' still uses old assets');
     }
     assert.ok(!exists('assets/js/main.js'), 'main.js deleted');

@@ -2,7 +2,7 @@
 
 Spec source: Yuga's message (AERIS-style endless zoom hero, rebranded for Sahan Group) — full text in
 `docs/HERO-SPEC.md`. Static site (HTML/CSS/vanilla JS, no build, Netlify, publish "."). Everything self-hosted
-except the 33 hero photos, which are loaded from https://images.higgs.ai exactly as the spec says
+except the hero photos (33 in this original plan; the live list is in assets/js/dive-data.js and docs/HERO-SPEC.md), which are loaded from https://images.higgs.ai exactly as the spec says
 (verified: `access-control-allow-origin: *`, so WebGL can use them).
 
 ## Global constraints (bind every task)
