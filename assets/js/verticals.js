@@ -150,10 +150,10 @@ function fillDialog(dialog, v) {
   const desc = el('div', 'vdialog__desc');
   for (const para of list(v.description)) if (str(para)) desc.appendChild(el('p', '', para));
   main.appendChild(desc);
-  const gallery = list(v.gallery).map((g) => [safeImage(g && g.src), g && g.alt]).filter((g) => g[0]);
+  const gallery = list(v.gallery).map((g) => [safeImage(g && g.src), g && g.alt, g && g.fit === 'whole']).filter((g) => g[0]);
   if (gallery.length) {
     const gal = el('div', 'vdialog__gallery');
-    for (const [src, alt] of gallery) gal.appendChild(img(src, alt));
+    for (const [src, alt, whole] of gallery) gal.appendChild(img(src, alt, whole ? 'is-whole' : ''));
     main.appendChild(gal);
   }
   content.appendChild(main);
