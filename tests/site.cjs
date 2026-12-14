@@ -171,7 +171,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
   });
 
   await test('Careers header sits seamlessly over its hero, like Home and Engineering', async () => {
-    for (const p of ['careers.html', 'careers-thanks.html', '404.html']) {
+    for (const p of ['careers-thanks.html', '404.html']) {
       const page = await newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
       await page.goto(BASE + p, { waitUntil: 'load' });
       await page.waitForTimeout(200);
@@ -179,6 +179,33 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
       assert.deepEqual(h, ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)'], p);
       await page.close();
     }
+  });
+
+  await test('Careers: navy header bar that shows only the Sahan Group logo (owner request 15 Dec)', async () => {
+    for (const w of [1440, 390]) {
+      const page = await newPage({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce' });
+      await page.goto(BASE + 'careers.html', { waitUntil: 'load' });
+      await page.waitForTimeout(200);
+      const bg = await page.$eval('.site-header', (e) => getComputedStyle(e).backgroundColor);
+      assert.equal(bg, 'rgba(13, 20, 32, 0.9)', w + 'px header colour');
+      const shown = await page.$$eval('.site-header .nav > *', (els) => els.filter((e) => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0).map((e) => e.className));
+      assert.deepEqual(shown, ['wordmark'], w + 'px visible header items');
+      await page.close();
+    }
+  });
+
+  await test('Careers hero is the owner\'s silent film, served from the site', async () => {
+    const html = read('careers.html');
+    const v = html.match(/<video class="page-intro__video"[^>]*>[\s\S]*?<\/video>/);
+    assert.ok(v, 'video element');
+    assert.match(v[0], /\smuted[\s>]/);
+    assert.match(v[0], /src="\/assets\/video\/careers-hero\.mp4"/);
+    assert.match(v[0], /poster="\/assets\/img\/careers-hero-poster\.webp"/);
+    assert.ok(exists('assets/img/careers-hero-poster.webp'));
+    const mp4 = fs.readFileSync(path.join(ROOT, 'assets/video/careers-hero.mp4'));
+    assert.ok(mp4.includes('avc1'), 'has video track');
+    assert.ok(!mp4.includes('mp4a') && !mp4.includes('soun'), 'no audio track');
+    assert.ok(mp4.length < 3 * 1024 * 1024, 'under 3 MB');
   });
 
   await test('Sahan Constructions card uses the owner\'s new site team photo', async () => {

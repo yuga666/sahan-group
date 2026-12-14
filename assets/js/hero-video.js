@@ -1,4 +1,4 @@
-/* Sahan Engineering page: the hero film plays only when the visitor allows motion,
+/* Hero films (Engineering, Careers): the film plays only when the visitor allows motion,
    and pauses while it is off screen. With reduced motion the poster stays. */
 (function () {
   'use strict';

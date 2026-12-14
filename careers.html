@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="/assets/css/careers.css?v=20261214">
   <script type="module" src="/assets/js/site.js?v=20261214"></script>
   <script src="/assets/js/careers.js?v=20261214" defer></script>
+  <script src="/assets/js/hero-video.js?v=20261214" defer></script>
 </head>
 <body>
   <svg class="sr-only" aria-hidden="true" focusable="false">
@@ -35,7 +36,7 @@
     <symbol id="i-facebook" viewBox="0 0 24 24"><path d="M14.8 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.25-1.5 1.55-1.5H18V3.6c-.3 0-1.3-.1-2.45-.1-2.42 0-4.08 1.48-4.08 4.2v2.2H8.7V13h2.77v8h3.33Z"/></symbol>
   </svg>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
+  <header class="site-header site-header--logo">
     <nav class="nav wrap" aria-label="Primary">
       <ul class="nav__list">
         <li class="nav__item nav__item--has-sub">
@@ -78,7 +79,9 @@
 
   <main id="main">
     <section class="page-intro careers-hero on-dark" aria-labelledby="page-title">
-      <img class="page-intro__img" src="/assets/img/careers-team.webp" alt="" width="1470" height="980">
+      <video class="page-intro__video" muted loop playsinline preload="metadata" aria-hidden="true" poster="/assets/img/careers-hero-poster.webp" data-hero-video>
+        <source src="/assets/video/careers-hero.mp4" type="video/mp4">
+      </video>
       <div class="wrap">
         <p class="eyebrow">Careers</p>
         <h1 class="display" id="page-title">Grow with a <em>growing</em> family.</h1>
