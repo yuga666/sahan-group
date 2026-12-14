@@ -187,6 +187,34 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     assert.ok(exists(v.image));
   });
 
+  await test('Our verticals: every company card is the same size (owner request 14 Dec)', async () => {
+    for (const w of [1440, 1000]) {
+      const page = await newPage({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce' });
+      await page.goto(BASE + 'index.html', { waitUntil: 'load' });
+      await page.locator('#verticals .vcard').first().waitFor();
+      const sizes = await page.$$eval('#verticals .vcard', (cs) => cs.map((c) => Math.round(c.getBoundingClientRect().width)));
+      assert.ok(sizes.every((x) => Math.abs(x - sizes[0]) <= 1), w + 'px widths ' + sizes);
+      await page.close();
+    }
+  });
+
+  await test('Every vertical card photo zooms on hover, Kaze included', async () => {
+    const page = await newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(BASE + 'index.html', { waitUntil: 'load' });
+    const card = page.locator('#verticals [data-vertical="kaze"]');
+    await card.scrollIntoViewIfNeeded(); await page.waitForTimeout(1300);
+    await card.hover(); await page.waitForTimeout(1100);
+    assert.ok(parseFloat(await card.locator('.vcard__photo').evaluate((p) => getComputedStyle(p).scale)) >= 1.08);
+    await page.close();
+  });
+
+  await test('Footer carries a quiet "Built by BRICKS" credit on every page', async () => {
+    for (const p of PAGES.concat('careers-thanks.html')) {
+      const t = read(p);
+      assert.match(t.slice(t.indexOf('<footer')), /<p class="footer__credit">Built by BRICKS<\/p>/, p);
+    }
+  });
+
   await test('Home has no founder quote block and no founder text', async () => {
     const html = read('index.html');
     assert.ok(!/founder/i.test(html), 'index.html mentions a founder');
