@@ -6,24 +6,24 @@
       "name": "Sahan Engineering & Construction",
       "also": "and Sahan Homes",
       "sector": "Construction & homes",
-      "tagline": "Twenty-five years of building, from factories and schools to the homes families grow up in.",
-      "image": "assets/img/eng-team.webp",
-      "imageAlt": "Our site engineers in hard hats and safety vests reviewing building plans",
+      "tagline": "Twenty five years of building, from factories and schools to the homes families grow up in.",
+      "image": "assets/img/eng-site-team.webp",
+      "imageAlt": "Our site team in hard hats and safety vests going over building plans on site",
       "gallery": [
         { "src": "assets/img/eng-retail-poster.webp", "alt": "Planning to build your clothing store? We build retail spaces that stand out", "fit": "whole" },
         { "src": "assets/img/eng-apartment-poster.webp", "alt": "Looking to build a mini apartment? We build on your land", "fit": "whole" }
       ],
-      "logo": "assets/img/logos/sahan-homes.webp",
-      "logoAlt": "Sahan Homes logo",
-      "logoBg": "#28322a",
+      "logo": "assets/img/logos/sahan-constructions.webp",
+      "logoAlt": "Sahan Constructions logo",
+      "logoBg": "#253228",
       "description": [
-        "This is where the Sahan story began. Sahan Engineering & Construction was founded in Gampaha in 2001, taking on civil and building works for public and private clients — the kind of projects where every detail is inspected and every deadline matters.",
-        "Since then the team has built factories and warehouses, schools, banks, water-treatment works, defence facilities and homes, and holds ICTAD Grade C-4 registration.",
-        "Sahan Homes is our housing arm. It brings everything we have learned on site straight to homeowners and apartment buyers — starting with AVORA Residences, rising above Gampaha now."
+        "This is where the Sahan story began. Sahan Engineering & Construction was founded in Gampaha in 2001, taking on civil and building works for public and private clients: the kind of projects where every detail is inspected and every deadline matters.",
+        "Since then the team has built factories and warehouses, schools, banks, water treatment works, defence facilities and homes, and holds ICTAD Grade C-4 registration.",
+        "Sahan Homes is our housing arm. It brings everything we have learned on site straight to homeowners and apartment buyers, from family homes to apartment buildings."
       ],
       "offers": ["Commercial & industrial buildings", "Roads, bridges & water works", "Government projects", "Apartments & luxury homes with Sahan Homes"],
       "note": "Building since 2001 · Head office in Gampaha",
-      "link": { "href": "/properties.html", "label": "See AVORA Residences" },
+      "link": { "href": "/engineering.html", "label": "Explore Sahan Engineering" },
       "phones": [
         { "label": "Mobile", "display": "+94 77 239 9049", "tel": "+94772399049" },
         { "label": "Office", "display": "+94 33 223 3004", "tel": "+94332233004" }
@@ -42,17 +42,17 @@
       "imageAlt": "Inside Kaze: dark timber tables set for dinner under warm spotlights",
       "gallery": [
         { "src": "assets/img/kaze-fried-rice-poster.webp", "alt": "Best fried rice in Gampaha: Kaze Restaurant & Pub, call 076 818 6454", "fit": "whole" },
-        { "src": "assets/img/kaze-rooftop.webp", "alt": "Kaze's rooftop lounge at night, white-cushioned rattan sofas by the railing" }
+        { "src": "assets/img/kaze-rooftop.webp", "alt": "Kaze's rooftop lounge at night, white cushioned rattan sofas by the railing" }
       ],
       "logo": "assets/img/logos/kaze.webp",
       "logoAlt": "Kaze Restaurant & Pub logo",
       "logoBg": "#78827a",
       "description": [
-        "Kaze is where the group pulls up a chair. The kitchen cooks Chinese and Sri Lankan dishes with real care, and the pub keeps the evening going — and yes, you are welcome to bring your own bottle.",
+        "Kaze is where the group pulls up a chair. The kitchen cooks Chinese and Sri Lankan dishes with real care, and the pub keeps the evening going. And yes, you are welcome to bring your own bottle.",
         "Celebrating something? Book one of three VIP rooms, two karaoke rooms or the banquet hall. Staying in tonight? Order through Uber Eats or PickMe."
       ],
       "offers": ["Chinese & Sri Lankan dining", "VIP & karaoke rooms", "Pub & banquet hall", "Delivery & takeaway"],
-      "note": "Open daily, 11.00 AM – 11.30 PM · Gampaha",
+      "note": "Open daily, 11.00 AM to 11.30 PM · Gampaha",
       "phones": [
         { "label": "Reservations", "display": "+94 76 818 6454", "tel": "+94768186454" },
         { "label": "Restaurant", "display": "(033) 222 2221", "tel": "+94332222221" }
@@ -66,7 +66,7 @@
       "id": "pure-spring",
       "name": "Pure Spring",
       "sector": "Natural mineral water",
-      "tagline": "Mineral water from a 115-metre aquifer, bottled right at the source in Bandarawela.",
+      "tagline": "Mineral water from a 115 metre aquifer, bottled right at the source in Bandarawela.",
       "image": "assets/img/pure-spring-source.webp",
       "imageAlt": "A bottle of Pure Spring water rising out of clear, rushing water",
       "imagePosition": "0% 50%",
@@ -78,10 +78,10 @@
       "logoAlt": "Pure Spring logo",
       "logoBg": "#ffffff",
       "description": [
-        "In 2018 the group stepped beyond construction for the first time with Pure Spring — Green Lanka Eco Science and Technologies. We draw natural mineral water from a 115-metre-deep aquifer and bottle it at source on a fully automated line in Bandarawela.",
+        "In 2018 the group stepped beyond construction for the first time with Pure Spring (Green Lanka Eco Science and Technologies). We draw natural mineral water from a 115 metre deep aquifer and bottle it at source on a fully automated line in Bandarawela.",
         "Bottles run from 500 ml to 19 L, made to ISO 22000, SLS, HACCP and GMP standards, and are sold across the island, with home and office delivery."
       ],
-      "offers": ["500 ml – 19 L bottles", "19 L dispensers & refills", "Retail, wholesale & corporate supply", "Home & office delivery"],
+      "offers": ["500 ml to 19 L bottles", "19 L dispensers & refills", "Retail, wholesale & corporate supply", "Home & office delivery"],
       "note": "Bottled at source in Bandarawela since 2018",
       "phones": [
         { "label": "Orders", "display": "+94 76 132 3607", "tel": "+94761323607" }
@@ -95,7 +95,7 @@
       "id": "invest-lanka",
       "name": "Invest Lanka",
       "sector": "Financial services",
-      "tagline": "Fair, friendly finance — personal loans, gold loans and leasing for three-wheelers and motorcycles.",
+      "tagline": "Fair, friendly finance: personal loans, gold loans and leasing for three wheelers and motorcycles.",
       "image": "assets/img/finance-growth.webp",
       "imageAlt": "Small trees growing on rising stacks of coins",
       "gallery": [],
@@ -104,9 +104,9 @@
       "logoBg": "#ffffff",
       "description": [
         "Invest Lanka is the group's finance arm, there for households and small businesses when life needs a little extra support. We keep the terms clear and the valuations fair, and we sit down with you in person in Gampaha.",
-        "Choose a personal loan, a gold loan secured against your jewellery, or leasing for a three-wheeler or motorcycle."
+        "Choose a personal loan, a gold loan secured against your jewellery, or leasing for a three wheeler or motorcycle."
       ],
-      "offers": ["Personal loans", "Gold loans", "Three-wheeler leasing", "Motorcycle leasing"],
+      "offers": ["Personal loans", "Gold loans", "Three wheeler leasing", "Motorcycle leasing"],
       "note": "Arranged in person in Gampaha",
       "phones": [
         { "label": "Enquiries", "display": "+94 76 132 3607", "tel": "+94761323607" }
@@ -128,7 +128,7 @@
       "logoAlt": "Cassandra logo",
       "logoBg": "#ffffff",
       "description": [
-        "Cassandra is our trading business, registered in Dubai. It imports and exports fresh produce — vegetables above all — sourcing, consolidating and shipping between Sri Lanka, the Gulf and other markets.",
+        "Cassandra is our trading business, registered in Dubai. It imports and exports fresh produce (vegetables above all), sourcing, consolidating and shipping between Sri Lanka, the Gulf and other markets.",
         "Cassandra supplies wholesalers, retailers and hospitality buyers with fresh produce. Nature, within reach."
       ],
       "offers": ["Imports & exports", "Fresh produce logistics", "Sourcing & consolidation", "Wholesale & retail supply"],

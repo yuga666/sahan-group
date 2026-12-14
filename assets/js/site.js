@@ -10,7 +10,7 @@ const motionOK = () => !window.matchMedia('(prefers-reduced-motion: reduce)').ma
 function initHeader() {
   const header = document.querySelector('.site-header');
   if (!header) return;
-  const hero = document.querySelector('.dive');
+  const hero = document.querySelector('.dive, .eng-hero, .page-intro');
   if (!hero || !('IntersectionObserver' in window)) { header.classList.add('is-solid'); return; }
   const io = new IntersectionObserver(([e]) => header.classList.toggle('is-solid', !e.isIntersecting),
     { rootMargin: `-${header.offsetHeight * 2}px 0px 0px 0px` });

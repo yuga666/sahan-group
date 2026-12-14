@@ -4,7 +4,9 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('assert/strict');
 
-const PAGES = ['index.html', 'properties.html', 'careers.html', '404.html'];
+const PAGES = ['index.html', 'engineering.html', 'careers.html', '404.html'];
+/* Kept on disk but hidden from visitors (owner request 14 Dec 2026): no link, no sitemap entry, noindex. */
+const HIDDEN = 'properties.html';
 
 /* Exact values from docs/REBUILD-PLAN.md "Global constraints". */
 const TEL = {
@@ -27,7 +29,7 @@ const VERTICALS = [
   { id: 'invest-lanka', name: 'Invest Lanka', tels: TEL.shared, socials: [] },
   { id: 'cassandra', name: 'Cassandra', tels: TEL.shared, socials: [] }
 ];
-const NAV = [['Home', '/'], ['About us', '/#about'], ['Verticals', '/#verticals'], ['Properties', '/properties.html'],
+const NAV = [['Home', '/'], ['About us', '/#about'], ['Verticals', '/#verticals'], ['Engineering', '/engineering.html'],
   ['Careers', '/careers.html'], ['Contact us', '/#contact']];
 
 function htmlFiles(root, dir = '') {
@@ -55,8 +57,8 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
 
   console.log('\nShell: nav, wordmark, logos');
 
-  await test('Every page has the same nav: Home (About us, Verticals), Properties, Careers, Contact us; Sahan Group logo links to /', async () => {
-    for (const p of PAGES) {
+  await test('Every page has the same nav: Home (About us, Verticals), Engineering, Careers, Contact us; Sahan Group logo links to /', async () => {
+    for (const p of [...PAGES, HIDDEN]) {
       const page = await newPage({ viewport: { width: 1440, height: 900 } });
       await load(page, p);
       const links = await page.$$eval('header nav[aria-label="Primary"] a:not(.wordmark)', (as) => as.map((a) => [a.textContent.trim(), a.getAttribute('href')]));
@@ -75,12 +77,165 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
   });
 
   await test('aria-current="page" marks the active tab', async () => {
-    for (const [p, label] of [['index.html', 'Home'], ['properties.html', 'Properties'], ['careers.html', 'Careers']]) {
+    for (const [p, label] of [['index.html', 'Home'], ['engineering.html', 'Engineering'], ['careers.html', 'Careers']]) {
       const page = await newPage();
       await load(page, p);
       const cur = await page.$$eval('header nav[aria-label="Primary"] [aria-current="page"]', (as) => as.map((a) => a.textContent.trim()));
       assert.deepEqual(cur, [label], p);
       await page.close();
+    }
+  });
+
+  await test('Properties page is kept but hidden: no link to it anywhere, not in the sitemap, noindex', async () => {
+    assert.ok(exists(HIDDEN), 'properties.html is kept on disk');
+    for (const f of htmlFiles(ROOT).filter((f) => f !== HIDDEN && !f.startsWith('admin'))) {
+      assert.ok(!/href="\/?properties\.html/.test(read(f)), f + ' links to the Properties page');
+    }
+    assert.ok(!/properties\.html/.test(read('data/verticals.json')), 'verticals.json links to the Properties page');
+    assert.ok(!/properties\.html/.test(read('sitemap.xml')), 'sitemap lists the Properties page');
+    assert.match(read(HIDDEN), /<meta name="robots" content="noindex, nofollow">/);
+  });
+
+  await test('AVORA is not mentioned on any visible page or in the verticals data', async () => {
+    for (const f of [...PAGES, 'careers-thanks.html', 'data/verticals.json']) assert.ok(!/AVORA/i.test(read(f)), f + ' mentions AVORA');
+  });
+
+  await test('Accent colour is the Sahan logo gold (Golden Oak #C6B08A); the old orange is gone', async () => {
+    const css = ['assets/css/site.css', 'assets/css/dive.css', 'assets/css/careers.css', 'assets/css/engineering.css', 'admin/admin.css'].map(read).join('\n');
+    assert.ok(!/#f0a04b|240,\s*160,\s*75|#a8531a|#8f4514/i.test(css), 'old orange still in CSS');
+    for (const p of PAGES) {
+      const page = await newPage();
+      await load(page, p);
+      const sun = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--sun').trim().toLowerCase());
+      assert.equal(sun, '#c6b08a', p + ' --sun');
+      await page.close();
+    }
+  });
+
+  await test('Written copy has no dashes: no em/en dashes and no hyphenated words (owner request 14 Dec)', async () => {
+    const page = await newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    const bad = [];
+    for (const p of PAGES.concat('careers-thanks.html')) {
+      await page.goto(BASE + p, { waitUntil: 'load' });
+      const texts = await page.evaluate(() => {
+        const out = [document.title];
+        const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (w.nextNode()) { const n = w.currentNode; if (!n.parentElement.closest('script,style')) out.push(n.textContent); }
+        document.querySelectorAll('[alt],[aria-label],meta[name="description"],meta[property^="og:"]').forEach((e) => out.push(e.getAttribute('alt') || e.getAttribute('aria-label') || e.getAttribute('content') || ''));
+        return out;
+      });
+      for (const t of texts) {
+        if (/^https?:/.test(t)) continue;
+        const m = t.replace(/\bC-\d+\b/g, '').match(/[\u2013\u2014]|[A-Za-z]-[A-Za-z]/);
+        if (m) bad.push(p + ': ' + t.trim().slice(0, 80));
+      }
+    }
+    const v = JSON.parse(read('data/verticals.json'));
+    const walk = (o, k) => { if (typeof o === 'string') { if (!['id', 'src', 'href', 'tel', 'logo'].includes(k) && !/^(https?:|assets)/.test(o) && /[\u2013\u2014]|[A-Za-z]-[A-Za-z]/.test(o)) bad.push('verticals.json: ' + o.slice(0, 80)); }
+      else if (Array.isArray(o)) o.forEach((x) => walk(x, k)); else if (o && typeof o === 'object') Object.entries(o).forEach(([kk, x]) => walk(x, kk)); };
+    walk(v, '');
+    assert.deepEqual(bad, []);
+    await page.close();
+  });
+
+  await test('About slideshow opens on the Kaze photo (owner request 14 Dec)', async () => {
+    const html = read('index.html');
+    const imgs = [...html.matchAll(/<img class="slides__img[^"]*" src="([^"]+)"/g)].map((m) => m[1]);
+    assert.match(imgs[0], /kaze/);
+    assert.match(html, /<img class="slides__img is-active" src="[^"]*kaze/);
+  });
+
+  await test('Phone: About timeline labels never overlap their text', async () => {
+    const page = await newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+    await page.goto(BASE + 'index.html', { waitUntil: 'load' });
+    const hits = await page.$$eval('.path__step', (steps) => steps.map((s) => {
+      const r = document.createRange(); r.selectNodeContents(s.querySelector('.path__when')); const a = r.getBoundingClientRect(); // the text itself, not its box
+      return [...s.querySelectorAll('p:not(.path__when)')].some((p) => { const b = p.getBoundingClientRect();
+        return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; }) ? s.querySelector('.path__when').textContent : null;
+    }).filter(Boolean));
+    assert.deepEqual(hits, []);
+    await page.close();
+  });
+
+  await test('Footer has no Instagram link (owner request 14 Dec)', async () => {
+    for (const p of PAGES.concat('careers-thanks.html')) {
+      const t = read(p); const f = t.slice(t.indexOf('<footer'));
+      assert.ok(!/footer__social|instagram\.com/.test(f), p + ' footer still has a social link');
+    }
+  });
+
+  await test('Height ruler shows only the line and the white ball, no metre labels', async () => {
+    const html = read('index.html');
+    assert.ok(!/dive__ruler-mark/.test(html), 'metre labels');
+    assert.match(html, /dive__ruler-dot/);
+  });
+
+  await test('Careers header sits seamlessly over its hero, like Home and Engineering', async () => {
+    for (const p of ['careers.html', 'careers-thanks.html', '404.html']) {
+      const page = await newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+      await page.goto(BASE + p, { waitUntil: 'load' });
+      await page.waitForTimeout(200);
+      const h = await page.$eval('.site-header', (e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.borderBottomColor]; });
+      assert.deepEqual(h, ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)'], p);
+      await page.close();
+    }
+  });
+
+  await test('Careers: full top menu over the film, and no "Three simple steps" section (owner request 15 Dec)', async () => {
+    const page = await newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    await page.goto(BASE + 'careers.html', { waitUntil: 'load' });
+    const links = await page.$$eval('.site-header .nav__list > .nav__item > a', (as) => as.filter((a) => a.getBoundingClientRect().width > 0).map((a) => a.textContent.trim()));
+    assert.deepEqual(links, ['Home', 'Engineering', 'Careers', 'Contact us']);
+    assert.equal(await page.locator('.steps, #steps-title').count(), 0);
+    assert.ok(!/simple/i.test(await page.textContent('main')));
+    await page.close();
+  });
+
+  await test('Careers hero is the owner\'s silent film, served from the site', async () => {
+    const html = read('careers.html');
+    const v = html.match(/<video class="page-intro__video"[^>]*>[\s\S]*?<\/video>/);
+    assert.ok(v, 'video element');
+    assert.match(v[0], /\smuted[\s>]/);
+    assert.match(v[0], /src="\/assets\/video\/careers-hero\.mp4"/);
+    assert.match(v[0], /poster="\/assets\/img\/careers-hero-poster\.webp"/);
+    assert.ok(exists('assets/img/careers-hero-poster.webp'));
+    const mp4 = fs.readFileSync(path.join(ROOT, 'assets/video/careers-hero.mp4'));
+    assert.ok(mp4.includes('avc1'), 'has video track');
+    assert.ok(!mp4.includes('mp4a') && !mp4.includes('soun'), 'no audio track');
+    assert.ok(mp4.length < 3 * 1024 * 1024, 'under 3 MB');
+  });
+
+  await test('Sahan Constructions card uses the owner\'s new site team photo', async () => {
+    const v = JSON.parse(read('data/verticals.json')).verticals.find((x) => x.id === 'sahan-engineering');
+    assert.equal(v.image, 'assets/img/eng-site-team.webp');
+    assert.ok(exists(v.image));
+  });
+
+  await test('Our verticals: every company card is the same size (owner request 14 Dec)', async () => {
+    for (const w of [1440, 1000]) {
+      const page = await newPage({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce' });
+      await page.goto(BASE + 'index.html', { waitUntil: 'load' });
+      await page.locator('#verticals .vcard').first().waitFor();
+      const sizes = await page.$$eval('#verticals .vcard', (cs) => cs.map((c) => Math.round(c.getBoundingClientRect().width)));
+      assert.ok(sizes.every((x) => Math.abs(x - sizes[0]) <= 1), w + 'px widths ' + sizes);
+      await page.close();
+    }
+  });
+
+  await test('Every vertical card photo zooms on hover, Kaze included', async () => {
+    const page = await newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(BASE + 'index.html', { waitUntil: 'load' });
+    const card = page.locator('#verticals [data-vertical="kaze"]');
+    await card.scrollIntoViewIfNeeded(); await page.waitForTimeout(1300);
+    await card.hover(); await page.waitForTimeout(1100);
+    assert.ok(parseFloat(await card.locator('.vcard__photo').evaluate((p) => getComputedStyle(p).scale)) >= 1.08);
+    await page.close();
+  });
+
+  await test('Footer carries a quiet "Built by BRICKS" credit on every page', async () => {
+    for (const p of PAGES.concat('careers-thanks.html')) {
+      const t = read(p);
+      assert.match(t.slice(t.indexOf('<footer')), /<p class="footer__credit">Built by BRICKS<\/p>/, p);
     }
   });
 
@@ -279,6 +434,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     const has = (d) => assert.ok(CSP.split(';').map((s) => s.trim()).includes(d), 'CSP lacks ' + d);
     has("script-src 'self'");
     has("img-src 'self' data: https://images.higgs.ai");
+    has("media-src 'self' https://d2ol7oe51mr4n9.cloudfront.net"); // Engineering hero video (Higgsfield upload)
     has("connect-src 'self' https://api.github.com https://images.higgs.ai");
     has("form-action 'self' mailto:");
     has("frame-src 'none'");
@@ -303,10 +459,10 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     }
   });
 
-  await test('CSS and JS links are cache-busted with ?v=20261202; old styles.css / main.js are not used by the site', async () => {
+  await test('CSS and JS links are cache-busted with ?v=20261214; old styles.css / main.js are not used by the site', async () => {
     for (const p of PAGES) {
       const t = read(p);
-      for (const m of t.matchAll(/(?:href|src)="([^"]+\.(?:css|js)[^"]*)"/g)) assert.match(m[1], /\?v=20261202$/, p + ' ' + m[1]);
+      for (const m of t.matchAll(/(?:href|src)="([^"]+\.(?:css|js)[^"]*)"/g)) assert.match(m[1], /\?v=20261214$/, p + ' ' + m[1]);
       assert.ok(!/styles\.css|main\.js/.test(t), p + ' still uses old assets');
     }
     assert.ok(!exists('assets/js/main.js'), 'main.js deleted');
@@ -486,7 +642,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     // shown in full caps (owner request 1 Dec); the text stays mixed case so screen readers say it as words
     assert.equal(await page.$eval('.dive__brand', (b) => getComputedStyle(b).textTransform), 'uppercase');
     assert.deepEqual(await page.$$eval('.dive__sectors li', (l) => l.map((x) => x.textContent.trim())), ['Real estate', 'Hospitality', 'F&B', 'Financial services', 'Logistics']);
-    assert.equal(norm(await page.textContent('.dive__lede')), 'Five sectors, one group. A quarter-century of delivery behind every one.');
+    assert.equal(norm(await page.textContent('.dive__lede')), 'Five sectors, one group. A quarter century of delivery behind every one.');
     assert.equal(await page.locator('.dive__label').count(), 0, 'no chapter label');
     assert.equal(await page.locator('.dive__card, .dive__cards').count(), 0, 'no white cards over the hero (owner request 30 Nov)');
     assert.match(norm(await page.textContent('.dive__hint')), /scroll to dive in/i);
@@ -501,7 +657,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     await page.close();
   });
 
-  await test('Header over the hero: white Poppins 13px/500 links; normal header on other pages', async () => {
+  await test('Header over the hero: white Poppins 13px/500 links; normal header on the hidden Properties page', async () => {
     const page = await newPage({ viewport: { width: 1440, height: 900 } });
     await load(page, 'index.html');
     const st = await page.$eval('.site-header .nav__list > .nav__item > a[href="/careers.html"]', (a) => { const c = getComputedStyle(a); return [c.fontSize, c.fontWeight, c.color]; });
@@ -509,7 +665,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     assert.equal(await page.$eval('.site-header', (h) => getComputedStyle(h).paddingTop), '30px');
     await page.close();
     const other = await newPage({ viewport: { width: 1440, height: 900 } });
-    await load(other, 'careers.html');
+    await load(other, 'properties.html');
     assert.notEqual(await other.$eval('.site-header .nav__list > .nav__item > a[href="/careers.html"]', (a) => getComputedStyle(a).fontSize), '13px');
     await other.close();
   });

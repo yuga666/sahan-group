@@ -66,7 +66,7 @@ from top rgba(8,14,26,.42) → transparent at 24% height; from bottom rgba(6,10,
 - Fixed Sahan intro bottom-left (owner request 1 Dec; replaces the chapter headline, which no longer changes):
   "EST. 2001 · GAMPAHA" (sun, 28px hairline) and "SAHAN GROUP · SRI LANKA", h1 "25 years of / proven trust."
   (second line sun), five sector pills (Real estate, Hospitality, F&B, Financial services, Logistics) and the
-  lede "Five sectors, one group. A quarter-century of delivery behind every one." The copy is the owner's own.
+  lede "Five sectors, one group. A quarter century of delivery behind every one." The copy is the owner's own.
 - (REMOVED 30 Nov at the owner's request — no cards over the hero.) Was: Two white cards bottom-right (right 4.2vw, same bottom, 16px apart), radius 20px, text #121418, shadow
   0 20px 50px -18px rgba(0,0,0,.45), lift 4px on hover. Card one (min-width 270px) names the picture the dive
   reaches next: 96×74 thumbnail radius 13px, "NEXT" (10px/600, .22em, #9aa1ad), title (15px/600), one line

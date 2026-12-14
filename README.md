@@ -7,7 +7,8 @@ A static site for Sahan Group: plain HTML, CSS and vanilla JavaScript (ES module
 | Page | File | What it is |
 | --- | --- | --- |
 | Home | `index.html` | Hero "dive" (WebGL 2, scroll-driven), About us (`#about`), Verticals (`#verticals`), Contact us (`#contact`) |
-| Properties | `properties.html` | AVORA Residences: 3D scroll walk-through, layouts, location, spec, enquiry form |
+| Engineering | `engineering.html` | Sahan Engineering & Construction: hero film, pillars, capabilities, projects, development partnerships (facts in `docs/ENGINEERING-FACTS.md`) |
+| Properties (hidden) | `properties.html` | AVORA Residences. Kept but not linked, not in the sitemap, `noindex` (owner, 14 Dec 2026) |
 | Careers | `careers.html` | CV portal (Netlify Forms with file upload) |
 | Thank you | `careers-thanks.html` | Shown after a CV is sent (`noindex`) |
 | Not found | `404.html` | Same header and footer as the other pages |
@@ -26,7 +27,7 @@ Use a server rather than opening the file directly: the pages use absolute paths
 ## Layout
 
 ```
-index.html, properties.html, careers.html, careers-thanks.html, 404.html
+index.html, engineering.html, properties.html, careers.html, careers-thanks.html, 404.html
 assets/css/   site.css (shared shell and tokens), dive.css (hero), properties.css, careers.css
 assets/js/    site.js (nav, reveals, parallax), verticals.js (cards + dialogs from JSON), dive*.js (hero),
               avora.js (properties page), properties.js (property cards, also used by the admin), careers.js
@@ -73,14 +74,14 @@ Until step 2 is done, submissions are only stored in Netlify.
 cd tests && npm install
 PW_CHROMIUM_PATH=/opt/pw-browsers/chromium node run.cjs        # all suites (cloud sandbox)
 node run.cjs                       # locally, using Playwright's own Chromium
-node run.cjs site | properties | admin | careers    # a single suite
+node run.cjs site | engineering | properties | admin | careers    # a single suite
 ```
 
 `PW_CHROMIUM_PATH` points Playwright at an already-installed Chromium. The tests serve the site with the production CSP, stub `images.higgs.ai` and the GitHub API, and never use the network.
 
 ## Domain and crawling
 
-`sitemap.xml` lists Home, Properties and Careers. `robots.txt` blocks `/admin/` and `/careers-thanks.html`. Canonical URLs use `https://sahangroup.lk/`. If the final domain differs, update them in the pages, `sitemap.xml` and `robots.txt`. After the domain is final, add the single www/non-www redirect shown at the bottom of `netlify.toml`.
+`sitemap.xml` lists Home, Engineering and Careers (Properties is hidden). `robots.txt` blocks `/admin/` and `/careers-thanks.html`. Canonical URLs use `https://sahangroup.lk/`. If the final domain differs, update them in the pages, `sitemap.xml` and `robots.txt`. After the domain is final, add the single www/non-www redirect shown at the bottom of `netlify.toml`.
 
 ## History
 

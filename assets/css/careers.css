@@ -6,6 +6,9 @@
 .careers-hero { min-height: 72svh; }
 .careers-hero--thanks { min-height: 64svh; }
 
+/* Careers hero film: the owner's site video, silent, under the same dark wash as the photo heroes. */
+.page-intro__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .7; }
+
 /* ---------- why ---------- */
 .why__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 2vw, 24px); }
 .why__card {
@@ -19,17 +22,6 @@
 .why__card--link { background: var(--sand-2); }
 .why__card--link .why__tag { color: var(--sun-deeper); }
 .why__card--link a { display: inline-flex; align-items: center; gap: .4em; min-height: 44px; font-weight: 600; color: var(--lagoon); text-underline-offset: 4px; }
-
-/* ---------- steps ---------- */
-.steps { background: var(--night); color: var(--on-dark); }
-.steps__list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 2vw, 24px); counter-reset: s; }
-.step { display: grid; gap: 10px; align-content: start; padding: clamp(24px, 3vw, 36px); border-radius: var(--radius); background: var(--night-2); border: 1px solid var(--line-dark); }
-.step__n {
-  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--sun); color: var(--night);
-  font: 400 1.5rem/1 var(--font-display); margin-bottom: 6px;
-}
-.step h3 { font: 400 1.5rem/1.15 var(--font-display); }
-.step p { color: var(--on-dark-soft); }
 
 /* ---------- apply ---------- */
 .apply { background: var(--sand-2); }
@@ -81,7 +73,7 @@
 .check label { font-weight: 500; font-size: .92rem; }
 
 @media (max-width: 900px) {
-  .why__grid, .steps__list { grid-template-columns: 1fr; }
+  .why__grid { grid-template-columns: 1fr; }
   .apply__grid { grid-template-columns: 1fr; }
   .apply__intro { position: static; }
 }
