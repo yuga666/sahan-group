@@ -19,11 +19,11 @@
       "description": [
         "This is where the Sahan story began. Sahan Engineering & Construction was founded in Gampaha in 2001, taking on civil and building works for public and private clients — the kind of projects where every detail is inspected and every deadline matters.",
         "Since then the team has built factories and warehouses, schools, banks, water-treatment works, defence facilities and homes, and holds ICTAD Grade C-4 registration.",
-        "Sahan Homes is our housing arm. It brings everything we have learned on site straight to homeowners and apartment buyers — starting with AVORA Residences, rising above Gampaha now."
+        "Sahan Homes is our housing arm. It brings everything we have learned on site straight to homeowners and apartment buyers, from family homes to apartment buildings."
       ],
       "offers": ["Commercial & industrial buildings", "Roads, bridges & water works", "Government projects", "Apartments & luxury homes with Sahan Homes"],
       "note": "Building since 2001 · Head office in Gampaha",
-      "link": { "href": "/properties.html", "label": "See AVORA Residences" },
+      "link": { "href": "/engineering.html", "label": "Explore Sahan Engineering" },
       "phones": [
         { "label": "Mobile", "display": "+94 77 239 9049", "tel": "+94772399049" },
         { "label": "Office", "display": "+94 33 223 3004", "tel": "+94332233004" }

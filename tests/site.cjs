@@ -4,7 +4,9 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('assert/strict');
 
-const PAGES = ['index.html', 'properties.html', 'careers.html', '404.html'];
+const PAGES = ['index.html', 'engineering.html', 'careers.html', '404.html'];
+/* Kept on disk but hidden from visitors (owner request 14 Dec 2026): no link, no sitemap entry, noindex. */
+const HIDDEN = 'properties.html';
 
 /* Exact values from docs/REBUILD-PLAN.md "Global constraints". */
 const TEL = {
@@ -27,7 +29,7 @@ const VERTICALS = [
   { id: 'invest-lanka', name: 'Invest Lanka', tels: TEL.shared, socials: [] },
   { id: 'cassandra', name: 'Cassandra', tels: TEL.shared, socials: [] }
 ];
-const NAV = [['Home', '/'], ['About us', '/#about'], ['Verticals', '/#verticals'], ['Properties', '/properties.html'],
+const NAV = [['Home', '/'], ['About us', '/#about'], ['Verticals', '/#verticals'], ['Engineering', '/engineering.html'],
   ['Careers', '/careers.html'], ['Contact us', '/#contact']];
 
 function htmlFiles(root, dir = '') {
@@ -55,8 +57,8 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
 
   console.log('\nShell: nav, wordmark, logos');
 
-  await test('Every page has the same nav: Home (About us, Verticals), Properties, Careers, Contact us; Sahan Group logo links to /', async () => {
-    for (const p of PAGES) {
+  await test('Every page has the same nav: Home (About us, Verticals), Engineering, Careers, Contact us; Sahan Group logo links to /', async () => {
+    for (const p of [...PAGES, HIDDEN]) {
       const page = await newPage({ viewport: { width: 1440, height: 900 } });
       await load(page, p);
       const links = await page.$$eval('header nav[aria-label="Primary"] a:not(.wordmark)', (as) => as.map((a) => [a.textContent.trim(), a.getAttribute('href')]));
@@ -75,11 +77,37 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
   });
 
   await test('aria-current="page" marks the active tab', async () => {
-    for (const [p, label] of [['index.html', 'Home'], ['properties.html', 'Properties'], ['careers.html', 'Careers']]) {
+    for (const [p, label] of [['index.html', 'Home'], ['engineering.html', 'Engineering'], ['careers.html', 'Careers']]) {
       const page = await newPage();
       await load(page, p);
       const cur = await page.$$eval('header nav[aria-label="Primary"] [aria-current="page"]', (as) => as.map((a) => a.textContent.trim()));
       assert.deepEqual(cur, [label], p);
+      await page.close();
+    }
+  });
+
+  await test('Properties page is kept but hidden: no link to it anywhere, not in the sitemap, noindex', async () => {
+    assert.ok(exists(HIDDEN), 'properties.html is kept on disk');
+    for (const f of htmlFiles(ROOT).filter((f) => f !== HIDDEN && !f.startsWith('admin'))) {
+      assert.ok(!/href="\/?properties\.html/.test(read(f)), f + ' links to the Properties page');
+    }
+    assert.ok(!/properties\.html/.test(read('data/verticals.json')), 'verticals.json links to the Properties page');
+    assert.ok(!/properties\.html/.test(read('sitemap.xml')), 'sitemap lists the Properties page');
+    assert.match(read(HIDDEN), /<meta name="robots" content="noindex, nofollow">/);
+  });
+
+  await test('AVORA is not mentioned on any visible page or in the verticals data', async () => {
+    for (const f of [...PAGES, 'careers-thanks.html', 'data/verticals.json']) assert.ok(!/AVORA/i.test(read(f)), f + ' mentions AVORA');
+  });
+
+  await test('Accent colour is the Sahan logo gold (Golden Oak #C6B08A); the old orange is gone', async () => {
+    const css = ['assets/css/site.css', 'assets/css/dive.css', 'assets/css/careers.css', 'assets/css/engineering.css', 'admin/admin.css'].map(read).join('\n');
+    assert.ok(!/#f0a04b|240,\s*160,\s*75|#a8531a|#8f4514/i.test(css), 'old orange still in CSS');
+    for (const p of PAGES) {
+      const page = await newPage();
+      await load(page, p);
+      const sun = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--sun').trim().toLowerCase());
+      assert.equal(sun, '#c6b08a', p + ' --sun');
       await page.close();
     }
   });
@@ -279,6 +307,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     const has = (d) => assert.ok(CSP.split(';').map((s) => s.trim()).includes(d), 'CSP lacks ' + d);
     has("script-src 'self'");
     has("img-src 'self' data: https://images.higgs.ai");
+    has("media-src 'self' https://d2ol7oe51mr4n9.cloudfront.net"); // Engineering hero video (Higgsfield upload)
     has("connect-src 'self' https://api.github.com https://images.higgs.ai");
     has("form-action 'self' mailto:");
     has("frame-src 'none'");
@@ -303,10 +332,10 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     }
   });
 
-  await test('CSS and JS links are cache-busted with ?v=20261202; old styles.css / main.js are not used by the site', async () => {
+  await test('CSS and JS links are cache-busted with ?v=20261214; old styles.css / main.js are not used by the site', async () => {
     for (const p of PAGES) {
       const t = read(p);
-      for (const m of t.matchAll(/(?:href|src)="([^"]+\.(?:css|js)[^"]*)"/g)) assert.match(m[1], /\?v=20261202$/, p + ' ' + m[1]);
+      for (const m of t.matchAll(/(?:href|src)="([^"]+\.(?:css|js)[^"]*)"/g)) assert.match(m[1], /\?v=20261214$/, p + ' ' + m[1]);
       assert.ok(!/styles\.css|main\.js/.test(t), p + ' still uses old assets');
     }
     assert.ok(!exists('assets/js/main.js'), 'main.js deleted');

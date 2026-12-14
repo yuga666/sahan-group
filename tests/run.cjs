@@ -77,6 +77,8 @@ function watchErrors(page) {
       if (failImages === true || (Array.isArray(failImages) && failImages.includes(+n))) return r.abort('failed');
       return r.fulfill({ path: fixtureFor(url), contentType: 'image/webp', headers: { 'access-control-allow-origin': '*' } });
     });
+    /* The Engineering hero video lives on Higgsfield's CDN: serve a tiny local clip instead. */
+    await page.route('https://d2ol7oe51mr4n9.cloudfront.net/**', (r) => r.fulfill({ path: path.join(__dirname, 'fixtures/hero.mp4'), contentType: 'video/mp4' }));
     page.errors = watchErrors(page);
     const close = page.close.bind(page);
     page.close = async () => { await close(); await ctx.close(); };
@@ -90,7 +92,7 @@ function watchErrors(page) {
     process.stdout.write(r.stdout + r.stderr);
     results.push([r.status === 0 ? 'PASS' : 'FAIL', 'dive-math unit tests']);
   }
-  for (const suite of ['site', 'properties', 'careers', 'admin']) {
+  for (const suite of ['site', 'engineering', 'properties', 'careers', 'admin']) {
     if (only && only !== suite) continue;
     await require('./' + suite + '.cjs')(ctx);
   }

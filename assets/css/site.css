@@ -19,9 +19,9 @@
   --sand-2: #ebe2d2;
   --ink: #171a21;
   --ink-soft: #4a4f5a;
-  --sun: #f0a04b;          /* fills / accents on dark only */
-  --sun-deeper: #8f4514;   /* accent text on --sand-2 (AA) */
-  --sun-deep: #a8531a;     /* accent text on sand */
+  --sun: #c6b08a;          /* Sahan logo gold (Golden Oak): fills / accents on dark only */
+  --sun-deeper: #6a5634;   /* accent text on --sand-2 (AA) */
+  --sun-deep: #6f5a38;     /* accent text on sand */
   --lagoon: #1e6f6a;       /* secondary accent on sand */
   --lagoon-bright: #59c2b6;/* accent on dark */
   --radius: 20px;
@@ -178,7 +178,7 @@ body:has(.dive) .site-header:not(.is-solid) {
 /* ---------- menu sheet (phones) ---------- */
 .sheet {
   position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0;
-  background: radial-gradient(120% 80% at 80% 0%, rgba(240, 160, 75, .22), transparent 60%), var(--night); color: var(--on-dark);
+  background: radial-gradient(120% 80% at 80% 0%, rgba(198, 176, 138, .22), transparent 60%), var(--night); color: var(--on-dark);
   overflow-y: auto;
 }
 .sheet::backdrop { background: rgba(13, 20, 32, .6); }
@@ -257,7 +257,7 @@ body:has(.dive) .site-header:not(.is-solid) {
 /* ---------- Verticals ---------- */
 /* About on a dark band, white headings (owner request 30 Nov) */
 .about--dark {
-  background: radial-gradient(80% 60% at 0% 0%, rgba(240, 160, 75, .14), transparent 60%), var(--night-2);
+  background: radial-gradient(80% 60% at 0% 0%, rgba(198, 176, 138, .14), transparent 60%), var(--night-2);
   color: var(--on-dark);
 }
 .about--dark .display, .about--dark .path__title, .about--dark .stat__num, .about--dark .about__text p.about__lead { color: #fff; }
@@ -270,7 +270,7 @@ body:has(.dive) .site-header:not(.is-solid) {
 .about--dark .path__step .path__what { color: #fff; }
 .about--dark .path__step p { color: var(--on-dark-soft); }
 
-.verticals { overflow: hidden; background: radial-gradient(90% 60% at 100% 0%, rgba(240, 160, 75, .16), transparent 60%), radial-gradient(70% 50% at 0% 100%, rgba(89, 194, 182, .1), transparent 60%), var(--night); }
+.verticals { overflow: hidden; background: radial-gradient(90% 60% at 100% 0%, rgba(198, 176, 138, .16), transparent 60%), radial-gradient(70% 50% at 0% 100%, rgba(89, 194, 182, .1), transparent 60%), var(--night); }
 .verticals__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2vw, 28px); }
 .verticals__grid > :first-child { grid-column: span 2; }
 .verticals__status { color: var(--on-dark-soft); }
@@ -384,7 +384,7 @@ body:has(.dive) .site-header:not(.is-solid) {
 .contact__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: clamp(20px, 3vw, 36px); align-items: start; }
 .hq {
   position: sticky; top: calc(var(--header-h) + 24px); padding: clamp(28px, 3.5vw, 44px); border-radius: calc(var(--radius) + 6px); overflow: hidden;
-  background: radial-gradient(120% 80% at 100% 0%, rgba(240, 160, 75, .28), transparent 55%), var(--night); color: var(--on-dark);
+  background: radial-gradient(120% 80% at 100% 0%, rgba(198, 176, 138, .28), transparent 55%), var(--night); color: var(--on-dark);
   display: grid; gap: 26px;
 }
 .hq h3 { font: 400 clamp(1.7rem, 1.3rem + 1vw, 2.2rem)/1.1 var(--font-display); }
