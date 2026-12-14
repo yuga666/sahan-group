@@ -491,10 +491,11 @@ body:has(.dive) .site-header:not(.is-solid) {
 }
 @media (max-width: 640px) {
   .path__list { grid-template-columns: 1fr; }
-  .path__step { display: grid; grid-template-columns: 76px 1fr; column-gap: 12px; padding: 20px; }
-  .path__step .path__what { margin-top: 0; }
-  .path__step p:not(.path__when) { grid-column: 2; margin-top: 6px; }
-  .path__step .path__when { grid-row: span 2; padding-top: 4px; }
+  /* Label sits above the title on phones so long labels ("Under Sahan Engineering") never run into the text. */
+  .path__step { padding: 20px; }
+  .path__step .path__when { line-height: 1.5; }
+  .path__step .path__what { margin-top: 8px; }
+  .path__step p:not(.path__when) { margin-top: 6px; }
   .verticals__grid { grid-template-columns: 1fr; }
   .vcard { min-height: 480px; }
   .companies { grid-template-columns: 1fr; }

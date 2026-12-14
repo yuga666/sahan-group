@@ -112,6 +112,51 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     }
   });
 
+  await test('Written copy has no dashes: no em/en dashes and no hyphenated words (owner request 14 Dec)', async () => {
+    const page = await newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    const bad = [];
+    for (const p of PAGES.concat('careers-thanks.html')) {
+      await page.goto(BASE + p, { waitUntil: 'load' });
+      const texts = await page.evaluate(() => {
+        const out = [document.title];
+        const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (w.nextNode()) { const n = w.currentNode; if (!n.parentElement.closest('script,style')) out.push(n.textContent); }
+        document.querySelectorAll('[alt],[aria-label],meta[name="description"],meta[property^="og:"]').forEach((e) => out.push(e.getAttribute('alt') || e.getAttribute('aria-label') || e.getAttribute('content') || ''));
+        return out;
+      });
+      for (const t of texts) {
+        if (/^https?:/.test(t)) continue;
+        const m = t.replace(/\bC-\d+\b/g, '').match(/[\u2013\u2014]|[A-Za-z]-[A-Za-z]/);
+        if (m) bad.push(p + ': ' + t.trim().slice(0, 80));
+      }
+    }
+    const v = JSON.parse(read('data/verticals.json'));
+    const walk = (o, k) => { if (typeof o === 'string') { if (!['id', 'src', 'href', 'tel', 'logo'].includes(k) && !/^(https?:|assets)/.test(o) && /[\u2013\u2014]|[A-Za-z]-[A-Za-z]/.test(o)) bad.push('verticals.json: ' + o.slice(0, 80)); }
+      else if (Array.isArray(o)) o.forEach((x) => walk(x, k)); else if (o && typeof o === 'object') Object.entries(o).forEach(([kk, x]) => walk(x, kk)); };
+    walk(v, '');
+    assert.deepEqual(bad, []);
+    await page.close();
+  });
+
+  await test('About slideshow opens on the Kaze photo (owner request 14 Dec)', async () => {
+    const html = read('index.html');
+    const imgs = [...html.matchAll(/<img class="slides__img[^"]*" src="([^"]+)"/g)].map((m) => m[1]);
+    assert.match(imgs[0], /kaze/);
+    assert.match(html, /<img class="slides__img is-active" src="[^"]*kaze/);
+  });
+
+  await test('Phone: About timeline labels never overlap their text', async () => {
+    const page = await newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+    await page.goto(BASE + 'index.html', { waitUntil: 'load' });
+    const hits = await page.$$eval('.path__step', (steps) => steps.map((s) => {
+      const r = document.createRange(); r.selectNodeContents(s.querySelector('.path__when')); const a = r.getBoundingClientRect(); // the text itself, not its box
+      return [...s.querySelectorAll('p:not(.path__when)')].some((p) => { const b = p.getBoundingClientRect();
+        return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; }) ? s.querySelector('.path__when').textContent : null;
+    }).filter(Boolean));
+    assert.deepEqual(hits, []);
+    await page.close();
+  });
+
   await test('Home has no founder quote block and no founder text', async () => {
     const html = read('index.html');
     assert.ok(!/founder/i.test(html), 'index.html mentions a founder');
@@ -515,7 +560,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     // shown in full caps (owner request 1 Dec); the text stays mixed case so screen readers say it as words
     assert.equal(await page.$eval('.dive__brand', (b) => getComputedStyle(b).textTransform), 'uppercase');
     assert.deepEqual(await page.$$eval('.dive__sectors li', (l) => l.map((x) => x.textContent.trim())), ['Real estate', 'Hospitality', 'F&B', 'Financial services', 'Logistics']);
-    assert.equal(norm(await page.textContent('.dive__lede')), 'Five sectors, one group. A quarter-century of delivery behind every one.');
+    assert.equal(norm(await page.textContent('.dive__lede')), 'Five sectors, one group. A quarter century of delivery behind every one.');
     assert.equal(await page.locator('.dive__label').count(), 0, 'no chapter label');
     assert.equal(await page.locator('.dive__card, .dive__cards').count(), 0, 'no white cards over the hero (owner request 30 Nov)');
     assert.match(norm(await page.textContent('.dive__hint')), /scroll to dive in/i);
