@@ -61,6 +61,30 @@ module.exports = async function ({ BASE, read, exists, test, newPage }) {
     await page.close();
   });
 
+  await test('Header sits seamlessly over the hero like Home: transparent, white 13px links; solid after scrolling', async () => {
+    const page = await newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    await load(page);
+    await page.waitForTimeout(200);
+    const h = await page.$eval('.site-header', (e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.borderBottomColor, c.paddingTop]; });
+    assert.deepEqual(h, ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)', '30px']);
+    assert.equal(await page.$eval('.site-header .nav__list > .nav__item > a[href="/careers.html"]', (a) => getComputedStyle(a).fontSize), '13px');
+    await page.evaluate(() => window.scrollTo(0, 2000));
+    await page.waitForFunction(() => document.querySelector('.site-header').classList.contains('is-solid'));
+    await page.close();
+  });
+
+  await test('No AI disclaimer sentence on the page (owner request 14 Dec)', async () => {
+    assert.ok(!/AI visualisations?\. Project photos/i.test(read('engineering.html')));
+    assert.equal((await (async () => { const p = await newPage(); await load(p); const n = await p.locator('.eng-hero__note').count(); await p.close(); return n; })()), 0);
+  });
+
+  await test('Sahan Homes uses the new Sahan Constructions logo', async () => {
+    const v = JSON.parse(read('data/verticals.json')).verticals.find((x) => x.id === 'sahan-engineering');
+    assert.equal(v.logo, 'assets/img/logos/sahan-constructions.webp');
+    assert.ok(exists(v.logo));
+    assert.match(v.logoAlt, /Sahan Constructions/);
+  });
+
   await test('Reduced motion: the hero video does not autoplay', async () => {
     const page = await newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     await load(page);

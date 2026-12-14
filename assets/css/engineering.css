@@ -39,7 +39,6 @@ body:has(.eng-hero) {
 .eng-hero__lede { max-width: 34em; }
 .eng-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
 .eng-hero .btn--ghost { color: var(--on-dark); }
-.eng-hero__note { position: absolute; z-index: 1; right: var(--gutter); bottom: 14px; margin: 0; font-size: .7rem; color: var(--on-dark-soft); opacity: .8; }
 
 /* ---------- 2. intro ---------- */
 .eng-intro__grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
@@ -144,9 +143,14 @@ body:has(.eng-hero) {
   .pillar { min-height: 440px; }
   .why-points, .insights, .process, .projects { grid-template-columns: 1fr; }
   .eng-develop__img { width: 100%; opacity: .22; -webkit-mask-image: none; mask-image: none; }
-  .eng-hero__note { position: relative; right: auto; bottom: auto; padding: 0 var(--gutter) 14px; }
-}
+  }
 @media (prefers-reduced-motion: reduce) {
   .pillar img { transition: none; }
   .pillar:hover img { transform: none; }
+}
+
+/* Header over the hero is transparent (site.css); once solid it takes the page's green, not the navy. */
+body:has(.eng-hero) .site-header {
+  background: rgba(20, 25, 21, .92);
+  transition: background-color .4s var(--ease), border-color .4s, box-shadow .4s, padding .45s var(--ease), height .45s var(--ease);
 }
