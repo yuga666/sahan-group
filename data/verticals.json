@@ -7,8 +7,8 @@
       "also": "and Sahan Homes",
       "sector": "Construction & homes",
       "tagline": "Twenty five years of building, from factories and schools to the homes families grow up in.",
-      "image": "assets/img/eng-team.webp",
-      "imageAlt": "Our site engineers in hard hats and safety vests reviewing building plans",
+      "image": "assets/img/eng-site-team.webp",
+      "imageAlt": "Our site team in hard hats and safety vests going over building plans on site",
       "gallery": [
         { "src": "assets/img/eng-retail-poster.webp", "alt": "Planning to build your clothing store? We build retail spaces that stand out", "fit": "whole" },
         { "src": "assets/img/eng-apartment-poster.webp", "alt": "Looking to build a mini apartment? We build on your land", "fit": "whole" }

@@ -157,6 +157,36 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     await page.close();
   });
 
+  await test('Footer has no Instagram link (owner request 14 Dec)', async () => {
+    for (const p of PAGES.concat('careers-thanks.html')) {
+      const t = read(p); const f = t.slice(t.indexOf('<footer'));
+      assert.ok(!/footer__social|instagram\.com/.test(f), p + ' footer still has a social link');
+    }
+  });
+
+  await test('Height ruler shows only the line and the white ball, no metre labels', async () => {
+    const html = read('index.html');
+    assert.ok(!/dive__ruler-mark/.test(html), 'metre labels');
+    assert.match(html, /dive__ruler-dot/);
+  });
+
+  await test('Careers header sits seamlessly over its hero, like Home and Engineering', async () => {
+    for (const p of ['careers.html', 'careers-thanks.html', '404.html']) {
+      const page = await newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+      await page.goto(BASE + p, { waitUntil: 'load' });
+      await page.waitForTimeout(200);
+      const h = await page.$eval('.site-header', (e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.borderBottomColor]; });
+      assert.deepEqual(h, ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)'], p);
+      await page.close();
+    }
+  });
+
+  await test('Sahan Constructions card uses the owner\'s new site team photo', async () => {
+    const v = JSON.parse(read('data/verticals.json')).verticals.find((x) => x.id === 'sahan-engineering');
+    assert.equal(v.image, 'assets/img/eng-site-team.webp');
+    assert.ok(exists(v.image));
+  });
+
   await test('Home has no founder quote block and no founder text', async () => {
     const html = read('index.html');
     assert.ok(!/founder/i.test(html), 'index.html mentions a founder');
@@ -575,7 +605,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     await page.close();
   });
 
-  await test('Header over the hero: white Poppins 13px/500 links; normal header on other pages', async () => {
+  await test('Header over the hero: white Poppins 13px/500 links; normal header on the hidden Properties page', async () => {
     const page = await newPage({ viewport: { width: 1440, height: 900 } });
     await load(page, 'index.html');
     const st = await page.$eval('.site-header .nav__list > .nav__item > a[href="/careers.html"]', (a) => { const c = getComputedStyle(a); return [c.fontSize, c.fontWeight, c.color]; });
@@ -583,7 +613,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     assert.equal(await page.$eval('.site-header', (h) => getComputedStyle(h).paddingTop), '30px');
     await page.close();
     const other = await newPage({ viewport: { width: 1440, height: 900 } });
-    await load(other, 'careers.html');
+    await load(other, 'properties.html');
     assert.notEqual(await other.$eval('.site-header .nav__list > .nav__item > a[href="/careers.html"]', (a) => getComputedStyle(a).fontSize), '13px');
     await other.close();
   });
