@@ -173,6 +173,16 @@ module.exports = async function ({ BASE, read, exists, test, newPage }) {
   await test('The Sahan Engineering card on Home links to the Engineering page', async () => {
     const v = JSON.parse(read('data/verticals.json')).verticals.find((x) => x.id === 'sahan-engineering');
     assert.deepEqual(v.link, { href: '/engineering.html', label: 'Explore Sahan Engineering' });
+    const page = await newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    await page.goto(BASE + 'index.html', { waitUntil: 'load' });
+    const btn = page.locator('#verticals [data-vertical="sahan-engineering"] .vcard__open');
+    await btn.waitFor();
+    await btn.click();
+    const link = page.locator('#verticals dialog.vdialog[open] a.vdialog__link');
+    await link.waitFor();
+    assert.equal(await link.getAttribute('href'), '/engineering.html');
+    assert.equal(norm(await link.textContent()), 'Explore Sahan Engineering');
+    await page.close();
   });
 
   for (const w of [360, 390]) {

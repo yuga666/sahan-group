@@ -5,18 +5,20 @@
   var v = document.querySelector('[data-hero-video]');
   if (!v) return;
   var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var inView = true;
   function play() { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
   function apply() {
     if (mq.matches) { v.autoplay = false; v.pause(); return; }
     v.autoplay = true;
-    play();
+    if (inView) play(); else v.pause();
   }
   apply();
   if (mq.addEventListener) mq.addEventListener('change', apply);
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (entries) {
+      inView = entries[0].isIntersecting;
       if (mq.matches) return;
-      if (entries[0].isIntersecting) play(); else v.pause();
+      if (inView) play(); else v.pause();
     }).observe(v);
   }
 })();
