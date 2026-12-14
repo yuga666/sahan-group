@@ -171,7 +171,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
   });
 
   await test('Careers header sits seamlessly over its hero, like Home and Engineering', async () => {
-    for (const p of ['careers-thanks.html', '404.html']) {
+    for (const p of ['careers.html', 'careers-thanks.html', '404.html']) {
       const page = await newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
       await page.goto(BASE + p, { waitUntil: 'load' });
       await page.waitForTimeout(200);
@@ -181,17 +181,14 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     }
   });
 
-  await test('Careers: navy header bar that shows only the Sahan Group logo (owner request 15 Dec)', async () => {
-    for (const w of [1440, 390]) {
-      const page = await newPage({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce' });
-      await page.goto(BASE + 'careers.html', { waitUntil: 'load' });
-      await page.waitForTimeout(200);
-      const bg = await page.$eval('.site-header', (e) => getComputedStyle(e).backgroundColor);
-      assert.equal(bg, 'rgba(13, 20, 32, 0.9)', w + 'px header colour');
-      const shown = await page.$$eval('.site-header .nav > *', (els) => els.filter((e) => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0).map((e) => e.className));
-      assert.deepEqual(shown, ['wordmark'], w + 'px visible header items');
-      await page.close();
-    }
+  await test('Careers: full top menu over the film, and no "Three simple steps" section (owner request 15 Dec)', async () => {
+    const page = await newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    await page.goto(BASE + 'careers.html', { waitUntil: 'load' });
+    const links = await page.$$eval('.site-header .nav__list > .nav__item > a', (as) => as.filter((a) => a.getBoundingClientRect().width > 0).map((a) => a.textContent.trim()));
+    assert.deepEqual(links, ['Home', 'Engineering', 'Careers', 'Contact us']);
+    assert.equal(await page.locator('.steps, #steps-title').count(), 0);
+    assert.ok(!/simple/i.test(await page.textContent('main')));
+    await page.close();
   });
 
   await test('Careers hero is the owner\'s silent film, served from the site', async () => {
