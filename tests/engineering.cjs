@@ -1,6 +1,8 @@
 /* Sahan Engineering page (owner brief, 14 Dec 2026): ten sections, facts from the 2025 company profile
    (docs/ENGINEERING-FACTS.md), real projects kept apart from design concepts. */
 'use strict';
+const fs = require('fs');
+const path = require('path');
 const assert = require('assert/strict');
 
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
@@ -23,7 +25,7 @@ const STEPS = ['Understanding requirements', 'Planning and project development',
 const GROUPS = [['completed', 'Completed projects'], ['ongoing', 'Ongoing projects'], ['concepts', 'Proposed developments and design concepts']];
 const INSIGHTS = ['Construction guides', 'Engineering articles', 'Property development', 'Industry insights', 'Learning centre'];
 
-module.exports = async function ({ BASE, read, exists, test, newPage }) {
+module.exports = async function ({ ROOT, BASE, read, exists, test, newPage }) {
   const load = (page) => page.goto(BASE + 'engineering.html', { waitUntil: 'load' });
   console.log('\nSahan Engineering page');
 
@@ -51,7 +53,11 @@ module.exports = async function ({ BASE, read, exists, test, newPage }) {
     const a = await v.evaluate((el) => ({ muted: el.muted, loop: el.loop, inline: el.playsInline, poster: el.getAttribute('poster'), src: el.querySelector('source') && el.querySelector('source').getAttribute('src'), aria: el.getAttribute('aria-hidden') }));
     assert.ok(a.muted && a.loop && a.inline, 'muted, loop, playsinline');
     assert.ok(a.poster, 'poster image');
-    assert.match(a.src, /\.mp4$/);
+    // the owner's new film (28 Dec), served from the site, silent
+    assert.equal(a.src, '/assets/video/engineering-hero.mp4');
+    assert.equal(a.poster, '/assets/img/engineering-hero-poster.webp');
+    const mp4 = fs.readFileSync(path.join(ROOT, 'assets/video/engineering-hero.mp4'));
+    assert.ok(mp4.includes('avc1') && !mp4.includes('mp4a'), 'video track, no audio');
     assert.equal(a.aria, 'true', 'decorative video hidden from screen readers');
     assert.match(norm(await page.locator('#top').textContent()), /Sahan Engineering & Construction/);
     assert.equal(await page.locator('#top img[src="/assets/img/brand/sahan-group-logo-light.webp"]').count(), 1, 'Sahan Group logo in the hero');
@@ -59,6 +65,24 @@ module.exports = async function ({ BASE, read, exists, test, newPage }) {
     const ctas = await page.$$eval('#top .eng-hero__actions a', (as) => as.map((x) => [x.textContent.trim(), x.getAttribute('href')]));
     assert.deepEqual(ctas, [['Explore Our Capabilities', '#pillars'], ['Start Your Project', '#start']]);
     await page.close();
+  });
+
+  await test('Hero fits one screen: logo, heading, text and both buttons all show without scrolling (owner request 28 Dec)', async () => {
+    for (const [width, height] of [[1920, 1080], [1440, 900], [1366, 650], [1280, 600], [1024, 768], [768, 1024], [390, 844], [390, 664], [360, 640], [844, 390]]) {
+      const page = await newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
+      await load(page);
+      await page.evaluate(() => document.fonts.ready);
+      const m = await page.evaluate(() => {
+        const r = (s) => document.querySelector(s).getBoundingClientRect();
+        const lefts = [...document.querySelectorAll('.eng-hero__inner > *')].map((e) => Math.round(e.getBoundingClientRect().left));
+        return { hero: Math.round(r('.eng-hero').height), top: r('.eng-hero__brand').top, bottom: r('.eng-hero__actions').bottom, header: r('.site-header .nav .wordmark img').bottom,
+          lefts: new Set(lefts).size, menu: innerWidth > 760 ? Math.round(r('.site-header .nav__item > a').left) - lefts[0] : 0, over: document.documentElement.scrollWidth - innerWidth };
+      });
+      const at = width + 'x' + height + ' ' + JSON.stringify(m);
+      assert.equal(m.hero, height, at); assert.ok(m.top >= m.header, 'clear of the header logo ' + at); assert.ok(m.bottom <= height - 12, 'buttons on screen ' + at);
+      assert.equal(m.lefts, 1, 'one left edge ' + at); assert.ok(Math.abs(m.menu) <= 1, 'lines up with the menu ' + at); assert.ok(m.over <= 0, at);
+      await page.close();
+    }
   });
 
   await test('Header sits seamlessly over the hero like Home: transparent, white 13px links; solid after scrolling', async () => {

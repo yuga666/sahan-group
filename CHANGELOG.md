@@ -12,6 +12,7 @@ Newest entries first. Keep this file updated with each design or content pass.
 
 - Home: a "Scroll now / See who we are" cue on every screen size. Scrolling now carries the loop through Kaze and into Pure Spring before About us arrives (before, it stopped about nine pictures short).
 - Every page uses Helvetica Neue for text and Optima for headings, as in the brand guide. Poppins and Roboto Slab are gone.
+- Engineering: the owner's new site film plays behind the heading (original quality, sound removed), and the logo, heading, text and both buttons fit one screen on every size.
 - Spec: `docs/SCROLL-CUE-AND-FONTS.md`.
 
 ## November 2026

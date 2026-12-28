@@ -456,7 +456,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     const has = (d) => assert.ok(CSP.split(';').map((s) => s.trim()).includes(d), 'CSP lacks ' + d);
     has("script-src 'self'");
     has("img-src 'self' data: https://images.higgs.ai");
-    has("media-src 'self' https://d2ol7oe51mr4n9.cloudfront.net"); // Engineering hero video (Higgsfield upload)
+    has("media-src 'self'"); assert.ok(!/media-src[^;]*https:/.test(CSP), 'no outside film host'); // both hero films are served from the site
     has("connect-src 'self' https://api.github.com https://images.higgs.ai");
     has("form-action 'self' mailto:");
     has("frame-src 'none'");
