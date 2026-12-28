@@ -45,5 +45,5 @@ The registration expiry (April 2026) has passed; ask for the renewed certificate
 
 ## AI media (Higgsfield, 14 Dec 2026)
 Hero film, hero poster, three pillar images, Residential and Steel category images and the development visual.
-Served from Higgsfield's CDN (images via images.higgs.ai, film via d2ol7oe51mr4n9.cloudfront.net; CSP media-src).
+Served from Higgsfield's CDN (images via images.higgs.ai). The hero film is the owner's own (28 Dec 2026), served from `assets/video/engineering-hero.mp4`.
 The hero carries a small note that the film and some images are AI visualisations.

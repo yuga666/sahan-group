@@ -112,6 +112,28 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     }
   });
 
+  await test('Every page uses only Helvetica (text) and Optima (headings), self hosted stand ins included (owner request 28 Dec)', async () => {
+    const all = [...PAGES, HIDDEN, 'careers-thanks.html', '404.html', 'admin/index.html'];
+    const css = ['site', 'dive', 'careers', 'engineering', 'properties'].map((f) => read(`assets/css/${f}.css`)).join('\n') + read('admin/admin.css') + all.map(read).join('\n');
+    assert.ok(!/Poppins|Roboto Slab|roboto-slab|--font-slab/i.test(css), 'an old font is still named');
+    for (const p of all) {
+      const page = await newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+      await load(page, p);
+      const r = await page.evaluate(async () => {
+        await document.fonts.ready;
+        const first = (e) => getComputedStyle(e).fontFamily.split(',')[0].replace(/"/g, '').trim();
+        const fams = new Set([...document.body.querySelectorAll('*')].filter((e) => e.checkVisibility() && !e.closest('svg')).map(first));
+        const h = document.querySelector('.display, .eng-display');
+        const faces = await Promise.all(['400 16px Heros', '700 16px Heros', '400 16px Marcellus'].map((f) => document.fonts.load(f)));
+        return { faces: faces.map((l) => l.length && l[0].status), fams: [...fams].sort(), heading: h && first(h), body: first(document.body) };
+      });
+      assert.deepEqual(r.faces, ['loaded', 'loaded', 'loaded'], p + ' stand in fonts load');
+      assert.equal(r.body, 'Helvetica Neue', p); if (r.heading) assert.equal(r.heading, 'Optima', p);
+      assert.deepEqual(r.fams.filter((f) => f && !['Helvetica Neue', 'Optima'].includes(f)), [], p);
+      await page.close();
+    }
+  });
+
   await test('Written copy has no dashes: no em/en dashes and no hyphenated words (owner request 14 Dec)', async () => {
     const page = await newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     const bad = [];
@@ -434,7 +456,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     const has = (d) => assert.ok(CSP.split(';').map((s) => s.trim()).includes(d), 'CSP lacks ' + d);
     has("script-src 'self'");
     has("img-src 'self' data: https://images.higgs.ai");
-    has("media-src 'self' https://d2ol7oe51mr4n9.cloudfront.net"); // Engineering hero video (Higgsfield upload)
+    has("media-src 'self'"); assert.ok(!/media-src[^;]*https:/.test(CSP), 'no outside film host'); // both hero films are served from the site
     has("connect-src 'self' https://api.github.com https://images.higgs.ai");
     has("form-action 'self' mailto:");
     has("frame-src 'none'");
@@ -459,10 +481,10 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     }
   });
 
-  await test('CSS and JS links are cache-busted with ?v=20261214; old styles.css / main.js are not used by the site', async () => {
+  await test('CSS and JS links are cache-busted with ?v=20261228; old styles.css / main.js are not used by the site', async () => {
     for (const p of PAGES) {
       const t = read(p);
-      for (const m of t.matchAll(/(?:href|src)="([^"]+\.(?:css|js)[^"]*)"/g)) assert.match(m[1], /\?v=20261214$/, p + ' ' + m[1]);
+      for (const m of t.matchAll(/(?:href|src)="([^"]+\.(?:css|js)[^"]*)"/g)) assert.match(m[1], /\?v=20261228$/, p + ' ' + m[1]);
       assert.ok(!/styles\.css|main\.js/.test(t), p + ' still uses old assets');
     }
     assert.ok(!exists('assets/js/main.js'), 'main.js deleted');
@@ -566,7 +588,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     }, shot);
   }
 
-  await test('Hero is section.dive#top, 220vh tall with a sticky 100vh pin; sections follow in order', async () => {
+  await test('Hero is section.dive#top, 420vh tall with a sticky 100vh pin; sections follow in order', async () => {
     const page = await newPage({ viewport: { width: 1440, height: 900 } });
     await load(page, 'index.html');
     const dive = page.locator('section.dive#top[aria-label="Sahan Group"]');
@@ -577,7 +599,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
       const d = document.querySelector('.dive'), pin = d.querySelector('.dive__pin');
       return { h: d.getBoundingClientRect().height, pinH: pin.getBoundingClientRect().height, pos: getComputedStyle(pin).position, top: getComputedStyle(pin).top };
     });
-    assert.ok(Math.abs(m.h - 1980) < 2, 'dive height ' + m.h);
+    assert.ok(Math.abs(m.h - 3780) < 2, 'dive height ' + m.h);
     assert.ok(Math.abs(m.pinH - 900) < 2, 'pin height ' + m.pinH);
     assert.equal(m.pos, 'sticky'); assert.equal(m.top, '0px');
     await page.close();
@@ -645,7 +667,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     assert.equal(norm(await page.textContent('.dive__lede')), 'Five sectors, one group. A quarter century of delivery behind every one.');
     assert.equal(await page.locator('.dive__label').count(), 0, 'no chapter label');
     assert.equal(await page.locator('.dive__card, .dive__cards').count(), 0, 'no white cards over the hero (owner request 30 Nov)');
-    assert.match(norm(await page.textContent('.dive__hint')), /scroll to dive in/i);
+    assert.match(norm(await page.textContent('.dive__hint')), /^scroll now ?see who we are$/i);
     assert.ok(await page.locator('.dive__ruler').isVisible(), 'ruler on desktop');
     // the canvas really draws a picture (not the #0d1420 loading background)
     const [r, g, b] = await pixel(page, 720, 450);
@@ -657,7 +679,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     await page.close();
   });
 
-  await test('Header over the hero: white Poppins 13px/500 links; normal header on the hidden Properties page', async () => {
+  await test('Header over the hero: white Helvetica 13px/500 links; normal header on the hidden Properties page', async () => {
     const page = await newPage({ viewport: { width: 1440, height: 900 } });
     await load(page, 'index.html');
     const st = await page.$eval('.site-header .nav__list > .nav__item > a[href="/careers.html"]', (a) => { const c = getComputedStyle(a); return [c.fontSize, c.fontWeight, c.color]; });
@@ -681,7 +703,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     const t1 = await diveT(page);
     assert.ok(t1 - t0 > 0.6, `T ${t0} -> ${t1}`);
     assert.ok(await page.evaluate(() => scrollY) > 0, 'page scrolled too (wheel is never cancelled)');
-    assert.equal(await page.$eval('.dive__hint', (h) => getComputedStyle(h).opacity), '0', 'scroll hint fades away');
+    assert.equal(await page.$eval('.dive__hint', (h) => getComputedStyle(h).opacity), '1', 'scroll cue stays while there is more of the loop to see');
     for (let i = 0; i < 20; i++) { await page.mouse.wheel(0, 240); await page.waitForTimeout(30); }
     await page.waitForFunction(() => document.getElementById('about').getBoundingClientRect().top < 120, null, { timeout: 5000 });
     await page.waitForFunction(() => document.querySelector('.dive').dataset.running === '0', null, { timeout: 5000 });
@@ -712,29 +734,99 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     await page.keyboard.press('Space');
     await page.waitForTimeout(1500);
     assert.ok((await diveT(page)) > p1 + 0.03, 'Space resumes the drift');
-    // ArrowDown pushes inward
+    // PageDown scrolls the page, and the scroll alone moves the dive (no second push from the key)
     const k0 = await diveT(page);
-    await page.keyboard.press('ArrowDown');
-    await page.waitForTimeout(800);
-    assert.ok((await diveT(page)) - k0 > 0.3, 'ArrowDown pushes');
+    await page.keyboard.press('PageDown');
+    await page.waitForTimeout(1500);
+    const moved = (await diveT(page)) - k0, expected = (await page.evaluate(() => scrollY)) * 14.1 / 2880;
+    assert.ok(expected > 1 && Math.abs(moved - expected) < 0.6, `PageDown moved ${moved}, the scroll is worth ${expected}`);
     assert.deepEqual(page.errors, []);
     await page.close();
   });
 
-  await test('At 1024x768 the scroll hint is hidden', async () => {
-    const page = await newPage({ viewport: { width: 1024, height: 768 } });
+  /* The cue is on screen and does not touch any of the intro copy. */
+  async function cueClear(page) {
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.dive__hint')).opacity === '1', null, { timeout: 5000 });
+    const m = await page.evaluate(() => {
+      const c = document.querySelector('.dive__hint').getBoundingClientRect();
+      const hit = [...document.querySelectorAll('.dive__story > *')].filter((e) => {
+        const g = document.createRange(); g.selectNodeContents(e); const b = g.getBoundingClientRect();
+        return b.left < c.right && b.right > c.left && b.top < c.bottom && b.bottom > c.top;
+      }).map((e) => e.className);
+      return { hit, inside: c.width > 0 && c.left >= 0 && c.right <= innerWidth && c.top >= 0 && c.bottom <= innerHeight };
+    });
+    assert.deepEqual(m, { hit: [], inside: true });
+  }
+
+  await test('At 1200 and 1440 wide the scroll cue is clear of the intro', async () => {
+    for (const width of [1200, 1440]) {
+      const page = await newPage({ viewport: { width, height: 800 } });
+      await load(page, 'index.html');
+      await diveReady(page);
+      await cueClear(page);
+      await page.close();
+    }
+  });
+
+  for (const [name, opts] of [['desktop', { viewport: { width: 1440, height: 900 } }], ['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]]) {
+    await test(`Scrolling the hero reaches Kaze, then Pure Spring, before About covers it (${name})`, async () => {
+      const page = await newPage(opts);
+      await load(page, 'index.html');
+      await diveReady(page);
+      const seen = new Set();
+      const runway = await page.evaluate(() => document.querySelector('.dive').offsetHeight - innerHeight);
+      for (let i = 1; i <= 24; i++) {
+        await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), (runway * i) / 24);
+        await page.waitForTimeout(350);
+        seen.add(Math.round(await diveT(page)) % PICTURES.length);
+      }
+      assert.ok(seen.has(17), 'Kaze seen, got ' + [...seen]); assert.ok(seen.has(18), 'Pure Spring seen, got ' + [...seen]);
+      assert.equal(await page.evaluate(() => document.getElementById('about').getBoundingClientRect().top >= innerHeight - 40), true, 'hero still on screen');
+      await page.waitForFunction(() => getComputedStyle(document.querySelector('.dive__hint')).opacity === '0', null, { timeout: 3000 });
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      await page.waitForFunction(() => getComputedStyle(document.querySelector('.dive__hint')).opacity === '1', null, { timeout: 3000 });
+      assert.deepEqual(page.errors, []);
+      await page.close();
+    });
+  }
+
+  await test('Scrolling while the pictures load still counts once the dive starts', async () => {
+    const page = await newPage({ viewport: { width: 1440, height: 900 } });
+    let release; const gate = new Promise((r) => { release = r; });
+    await page.route('https://images.higgs.ai/**', async (r) => { await gate; await r.fallback(); });
     await load(page, 'index.html');
+    await page.evaluate(() => window.scrollTo({ top: 2880, behavior: 'instant' }));
+    await page.waitForTimeout(200);
+    release();
     await diveReady(page);
-    assert.equal(await page.locator('.dive__hint').isVisible(), false, 'hint hidden below 1200px');
+    await page.waitForFunction(() => parseFloat(document.querySelector('.dive').dataset.t) >= 18, null, { timeout: 4000 });
     await page.close();
   });
 
-  await test('At 390px the ruler and scroll hint are hidden, wordmark centred', async () => {
+  await test('Pictures that never answer: the still keeps the short runway after 30 s', async () => {
+    const page = await newPage({ viewport: { width: 1440, height: 900 } });
+    await page.clock.install();
+    await page.route('https://images.higgs.ai/**', () => {});
+    await load(page, 'index.html');
+    await page.clock.runFor(31000);
+    assert.equal(await page.evaluate(() => document.querySelector('.dive').offsetHeight / innerHeight), 2.2);
+    await page.close();
+  });
+
+  await test('At 1024x768 the scroll cue shows, clear of the intro', async () => {
+    const page = await newPage({ viewport: { width: 1024, height: 768 } });
+    await load(page, 'index.html');
+    await diveReady(page);
+    await cueClear(page);
+    await page.close();
+  });
+
+  await test('At 390px the ruler is hidden, the scroll cue shows, wordmark centred', async () => {
     const page = await newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
     await load(page, 'index.html');
     await diveReady(page);
     assert.equal(await page.locator('.dive__ruler').isVisible(), false);
-    assert.equal(await page.locator('.dive__hint').isVisible(), false);
+    await cueClear(page);
     const wm = await page.locator('.site-header .nav > .wordmark').boundingBox();
     assert.ok(Math.abs(wm.x + wm.width / 2 - 195) < 2, 'wordmark centred');
     const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -750,7 +842,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     await load(page, 'index.html');
     await diveReady(page);
     while ((await diveT(page)) < 18) {
-      await page.evaluate(() => { for (let i = 0; i < 3; i++) window.dispatchEvent(new WheelEvent('wheel', { deltaY: 240 })); });
+      await page.evaluate(() => window.scrollBy({ top: 240, behavior: 'instant' }));
       await page.waitForTimeout(120);
     }
     await page.waitForTimeout(1200);
@@ -776,6 +868,7 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     await page.waitForFunction(() => { const l = document.querySelector('.dive__loader'); return getComputedStyle(l).visibility === 'hidden'; }, null, { timeout: 6000 });
     assert.ok(Date.now() - t0 < 6500, 'loader gone after ' + (Date.now() - t0) + ' ms');
     assert.ok(await page.locator('.dive__fallback').isVisible());
+    assert.equal(await page.evaluate(() => document.querySelector('.dive').offsetHeight / innerHeight), 2.2, 'a still picture keeps the short runway');
     assert.equal(norm(await page.textContent('.dive__headline')), 'Sahan Group 25 years of proven trust.');
     const real = page.errors.filter((e) => !/Failed to load resource|ERR_FAILED/.test(e));
     assert.deepEqual(real, []);
