@@ -5,6 +5,15 @@ Newest entries first. Keep this file updated with each design or content pass.
 
 ---
 
+## December 2026
+
+### Scroll cue and brand fonts
+**28 Dec 2026**
+
+- Home: a "Scroll now / See who we are" cue on every screen size. Scrolling now carries the loop through Kaze and into Pure Spring before About us arrives (before, it stopped about nine pictures short).
+- Every page uses Helvetica Neue for text and Optima for headings, as in the brand guide. Poppins and Roboto Slab are gone.
+- Spec: `docs/SCROLL-CUE-AND-FONTS.md`.
+
 ## November 2026
 
 ### Rebuild

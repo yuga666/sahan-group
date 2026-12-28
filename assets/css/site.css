@@ -4,12 +4,14 @@
    Logo images never appear in this file: they live only in vertical cards.
    ========================================================================== */
 
-/* ---------- fonts (self-hosted, OFL) ---------- */
+/* ---------- fonts ----------
+   Brand guide: Helvetica Neue for text, Optima for headings. Both are commercial and ship with Apple devices, so
+   those use the real thing. Everyone else gets a self-hosted free stand-in: Heros (TeX Gyre Heros, a Helvetica
+   clone, GUST licence) and Marcellus (flared like Optima, OFL). Heros is named before "Helvetica" because
+   Windows and Android quietly swap that name for Arial or Roboto. */
+@font-face { font-family: "Heros"; src: url("../fonts/heros-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Heros"; src: url("../fonts/heros-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 @font-face { font-family: "Marcellus"; src: url("../fonts/marcellus-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "Poppins"; src: url("../fonts/poppins-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "Poppins"; src: url("../fonts/poppins-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
-@font-face { font-family: "Poppins"; src: url("../fonts/poppins-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
-@font-face { font-family: "Poppins"; src: url("../fonts/poppins-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 
 /* ---------- tokens ---------- */
 :root {
@@ -27,8 +29,8 @@
   --radius: 20px;
   --pill: 999px;
 
-  --font-display: "Marcellus", "Iowan Old Style", Georgia, serif;
-  --font-body: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Optima", "Marcellus", "Helvetica Neue", sans-serif;
+  --font-body: "Helvetica Neue", "Heros", Helvetica, Arial, sans-serif;
 
   --on-dark: #f5efe4;
   --on-dark-soft: rgba(245, 239, 228, .72);
@@ -58,6 +60,7 @@ body {
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; }
 button { font: inherit; color: inherit; }
+input, select, textarea { font-family: inherit; }
 h1, h2, h3, h4 { margin: 0; font-weight: 400; }
 p { margin: 0; }
 ul { margin: 0; padding: 0; list-style: none; }
@@ -430,7 +433,7 @@ body:has(.dive, .eng-hero, .page-intro) .site-header:not(.is-solid) {
 .page-intro--full { min-height: 100svh; align-items: center; }
 
 /* ==========================================================================
-   Shared site header, over a full-screen hero (Home dive, Engineering) (white, Poppins 13px/500, growing underline)
+   Shared site header, over a full-screen hero (Home dive, Engineering) (white, Helvetica 13px/500, growing underline)
    ========================================================================== */
 body:has(.dive, .eng-hero, .page-intro) .site-header:not(.is-solid) { padding-top: 30px; height: calc(var(--header-h) + 30px); }
 body:has(.dive, .eng-hero, .page-intro) .site-header:not(.is-solid) .nav { max-width: none; padding-inline: 6.5vw; }

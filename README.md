@@ -32,7 +32,7 @@ assets/css/   site.css (shared shell and tokens), dive.css (hero), properties.cs
 assets/js/    site.js (nav, reveals, parallax), verticals.js (cards + dialogs from JSON), dive*.js (hero),
               avora.js (properties page), properties.js (property cards, also used by the admin), careers.js
 assets/img/   Photography, AVORA brochure images (avora-brochure/), vertical logos (logos/), favicon, og-image.jpg
-assets/fonts/ Marcellus and Poppins (self-hosted woff2, OFL licences included)
+assets/fonts/ Heros and Marcellus: free stand-ins for Helvetica Neue and Optima on non-Apple devices (woff2, licences included)
 data/         verticals.json, properties.json, site.json
 admin/        index.html, admin.css, admin.js
 docs/         Brief, hero spec, AVORA facts, admin test checklist (not published)

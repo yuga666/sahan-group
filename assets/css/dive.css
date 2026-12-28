@@ -9,8 +9,9 @@
   --dive-side: 4.2vw;
   --rise: cubic-bezier(.16, 1, .3, 1);
   --slide: cubic-bezier(.77, 0, .18, 1);
-  position: relative; height: 220vh; background: #0d1420; color: #fff;
+  position: relative; height: 420vh; background: #0d1420; color: #fff;
 }
+.dive.is-still { height: 220vh; } /* no WebGL or no pictures: a still has nothing to scroll through */
 .dive__pin {
   position: sticky; top: 0; height: 100vh; overflow: hidden; isolation: isolate;
 }
@@ -84,15 +85,19 @@
   box-shadow: 0 0 0 3px rgba(198, 176, 138, .28), 0 0 18px 5px rgba(198, 176, 138, .55); will-change: transform;
 }
 
-/* ---------- scroll hint (bottom centre) ---------- */
+/* ---------- "Scroll now" cue: bottom right, bottom centre on wide screens, one row under the intro on phones ---------- */
 .dive__hint {
-  position: absolute; left: 50%; bottom: var(--dive-bottom); transform: translateX(-50%);
+  position: absolute; right: var(--dive-side); bottom: var(--dive-bottom);
   display: flex; flex-direction: column; align-items: center; gap: 12px; pointer-events: none;
-  font: 600 11px/1 var(--font-body); letter-spacing: .3em; padding-left: .3em; text-transform: uppercase; white-space: nowrap;
+  text-align: center; white-space: nowrap; text-shadow: 0 1px 14px rgba(0, 0, 0, .5);
 }
-.dive__mouse { position: relative; width: 20px; height: 30px; border: 1.5px solid rgba(255, 255, 255, .9); border-radius: 10px; }
+.dive__hint-text { display: grid; gap: 7px; }
+.dive__hint b { font: 700 14px/1 var(--font-body); letter-spacing: .04em; color: var(--sun); }
+.dive__hint-text > span { font: 500 13px/1 var(--font-body); }
+@media (min-width: 1400px) { .dive__hint { right: auto; left: 50%; transform: translateX(-50%); } }
+.dive__mouse { position: relative; width: 24px; height: 38px; border: 2px solid var(--sun); border-radius: 12px; }
 .dive__mouse::after {
-  content: ""; position: absolute; left: 50%; top: 6px; width: 2px; height: 6px; margin-left: -1px; border-radius: 2px; background: #fff;
+  content: ""; position: absolute; left: 50%; top: 7px; width: 3px; height: 8px; margin-left: -1.5px; border-radius: 2px; background: #fff;
 }
 @media (prefers-reduced-motion: no-preference) {
   .dive__mouse::after { animation: dive-mouse 1.6s ease-in-out infinite; }
@@ -138,20 +143,18 @@ body:has(.dive) .site-header {
 }
 @keyframes dive-safety { to { opacity: 1; translate: none; } }
 @keyframes dive-giveup { to { opacity: 0; visibility: hidden; } }
-/* the hint would run into the cards on narrower desktops */
-@media (max-width: 1199px) { .dive__hint { display: none; } }
-/* the scroll hint fades away at the first scroll, drag or key */
-.dive.is-touched .dive__hint { opacity: 0; transition: opacity .5s ease; }
+/* the cue leaves when the runway ends, and returns on the way back up */
+.dive.is-dived .dive__hint { opacity: 0; transition: opacity .5s ease; }
 
 /* ==========================================================================
    Small screens
    ========================================================================== */
-@media (max-width: 979.98px) {
-  .dive__hint { display: none; }
-}
 @media (max-width: 759.98px) {
   .dive__ruler { display: none; }
-  .dive__story { left: 20px; right: 20px; bottom: 64px; }
+  .dive__story { left: 20px; right: 20px; bottom: 84px; }
+  .dive__hint { left: 20px; right: 20px; bottom: 26px; flex-direction: row; justify-content: center; }
+  .dive__hint-text { display: flex; align-items: center; gap: 10px; }
+  .dive__mouse { width: 20px; height: 32px; }
   .dive__headline { font-size: 11vw; }
   .dive__sectors li { font-size: 12px; padding: 6px 11px; }
   .dive__lede { font-size: 14px; }

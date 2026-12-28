@@ -9,9 +9,9 @@
    Read-only test hook: the section carries data-state (loading | ready | fallback), data-t (T, a few times a
    second) and data-running (1 while the render loop runs). Nothing on window.
    ========================================================================== */
-import { PICTURES, pictureUrl } from './dive-data.js?v=20261214';
-import * as M from './dive-math.js?v=20261214';
-import { VERT, FRAG } from './dive-shader.js?v=20261214';
+import { PICTURES, pictureUrl } from './dive-data.js?v=20261228';
+import * as M from './dive-math.js?v=20261228';
+import { VERT, FRAG } from './dive-shader.js?v=20261228';
 
 
 function init(root) {
@@ -30,6 +30,7 @@ function init(root) {
   let T = M.START_T;
   let motion = reduced ? { v: 0, dir: 1 } : M.initialMotion();
   let paused = false;
+  let glide = 0;               // pictures still to travel from page scrolling
   let inView = true;
   let live = false;            // all 512 px pictures are on the GPU: the dive runs
   let failed = false;          // pictures failed for good: static fallback stays
@@ -300,7 +301,7 @@ function init(root) {
      k = floor(T): the sets around it also cover picture k+1, which fills the screen once f > 0.5. */
   function schedule() {
     const plan = M.planLoads({
-      k: M.wrapIndex(Math.floor(T)), dir: motion.dir, v: motion.v, sharp, sharpInFlight,
+      k: M.wrapIndex(Math.floor(T)), dir: motion.dir, v: motion.v + glide * M.GLIDE_RATE, sharp, sharpInFlight,
       pics: pics.map((p) => ({ sizes: p.tiers.map((t) => t.size), loading1024: p.loading1024, failed1024: p.failed1024,
         sharpJob: p.sharpJob && { size: p.sharpJob.size, downloading: p.sharpJob.downloading }, sharpFailed: p.sharpFailed || 0 })),
     });
@@ -365,7 +366,9 @@ function init(root) {
     const dt = Math.min(0.25, dtMs / 1000); // a long hitch never jumps the dive
     if (live) {
       motion = M.stepMotion(motion, dt, { reduced, paused });
-      T = ((T + motion.v * dt) % M.N + M.N) % M.N;
+      const step = M.glideStep(glide, dt);
+      glide -= step;
+      T = M.wrapIndex(T + motion.v * dt + step);
     }
     uploadedLastFrame = pump();
     if (live && now - lastSched > 120) { lastSched = now; schedule(); }
@@ -401,6 +404,7 @@ function init(root) {
     clearTimeout(giveUp);
     stop();
     drainQueues();
+    root.classList.add('is-still'); // nothing to dive through: back to the short runway
     goFallback();
   }
   function goFallback() {
@@ -414,15 +418,20 @@ function init(root) {
   // The loader never stays more than ~6 s: show the still and keep loading behind it.
   const giveUp = setTimeout(() => { if (!live) goFallback(); }, 5000);
 
-  /* ---------- input: wheel, drag, keys, card ---------- */
-  const touched = () => root.classList.add('is-touched');
+  /* ---------- input: page scroll, drag, keys ---------- */
   const nudge = (amount) => { motion = M.push(motion, amount); };
-  window.addEventListener('wheel', (e) => {
-    if (!inView || !live) return;
-    nudge(M.wheelPush(M.normalizeWheel(e.deltaY, e.deltaMode, innerHeight)));
-    touched();
-  }, { passive: true }); // never cancelled: the page scrolls on as well
-  window.addEventListener('scroll', touched, { passive: true, once: true });
+  // The page scroll itself (wheel, touch, keys, scroll bar) moves the dive along the runway.
+  let lastY = window.scrollY;
+  function onScroll() {
+    const y = window.scrollY, dy = y - lastY; lastY = y;
+    const runway = root.offsetHeight - innerHeight;
+    root.classList.toggle('is-dived', y >= runway * 0.97); // the cue leaves once Pure Spring is reached
+    if (!live || !dy) return;
+    const by = M.scrollDive(M.wrapIndex(T + glide), dy, y, runway);
+    if (by) { glide += by; motion.dir = by > 0 ? 1 : -1; }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 
   let dragY = null;
   canvas.addEventListener('pointerdown', (e) => {
@@ -434,31 +443,23 @@ function init(root) {
   canvas.addEventListener('pointermove', (e) => {
     if (dragY === null) return;
     const dy = dragY - e.clientY; dragY = e.clientY;
-    if (live && dy) { nudge(M.dragPush(dy)); touched(); }
+    if (live && dy) nudge(M.dragPush(dy));
   });
   const endDrag = () => { dragY = null; canvas.classList.remove('is-dragging'); };
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
-  let touchY = null;
-  canvas.addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY; }, { passive: true });
-  canvas.addEventListener('touchmove', (e) => {
-    if (touchY === null) return;
-    const y = e.touches[0].clientY, dy = touchY - y; touchY = y;
-    if (live && dy) { nudge(M.dragPush(dy)); touched(); }
-  }, { passive: true });
-  canvas.addEventListener('touchend', () => { touchY = null; }, { passive: true });
 
   document.addEventListener('keydown', (e) => {
     if (!inView || !live || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
     const t = e.target instanceof Element ? e.target : null;
     if (t && t.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), dialog[open]')) return;
     switch (e.key) {
-      case 'ArrowDown': case 'PageDown': nudge(M.KEY_PUSH); touched(); break;
-      case 'ArrowUp': case 'PageUp': nudge(-M.KEY_PUSH); touched(); break;
+      case 'ArrowDown': case 'PageDown': nudge(M.KEY_PUSH); break;
+      case 'ArrowUp': case 'PageUp': nudge(-M.KEY_PUSH); break;
       case ' ': case 'Spacebar':
         if (t && t.closest('button, a[href], summary, [role="button"]')) return;
         e.preventDefault();
-        paused = !paused; touched();
+        paused = !paused;
         break;
       default:
     }
@@ -474,7 +475,7 @@ function init(root) {
 
   /* ---------- go ---------- */
   updateUI(0, performance.now());
-  if (!prog) { failed = true; goFallback(); return; }
+  if (!prog) { failed = true; root.classList.add('is-still'); goFallback(); return; }
   load512();
   start();
 }

@@ -335,6 +335,36 @@ test('planLoads: sharp set, at most 3 downloads, speed gate, abort > 4 behind', 
   assert.equal(p.startSharp.length, 1, 'cancelling a download frees a slot');
 });
 
+test('scrolling the runway from the opening picture lands past Kaze, in Pure Spring, at the end', () => {
+  const runway = 2880;
+  let T = M.START_T, y = 0; const seen = new Set();
+  while (y < runway) { const dy = Math.min(120, runway - y); y += dy; T += M.scrollDive(T, dy, y, runway); seen.add(M.focusIndex(T)); }
+  near(T, M.SCROLL_END_T);
+  assert.ok(seen.has(17), 'Kaze'); assert.ok(seen.has(18), 'Pure Spring');
+});
+
+test('scroll steps stay even wherever the drift has taken the loop', () => {
+  const runway = 2880, cap = 100 * M.N / runway + 1e-9;
+  for (let T = 0; T < M.N; T += 0.25) for (const y of [100, 1500, 2800, 2880]) {
+    const step = M.scrollDive(T, 100, y, runway);
+    assert.ok(step >= 0 && step <= cap, `T ${T} y ${y} step ${step}`);
+  }
+});
+
+test('scrolling back up reverses; scrolling below the runway does nothing', () => {
+  assert.ok(M.scrollDive(10, -100, 1000, 2880) < 0);
+  assert.equal(M.scrollDive(10, 100, 3500, 2880), 0);
+  assert.equal(M.scrollDive(10, -100, 3500, 2880), 0);
+  assert.equal(M.scrollDive(10, 100, 100, 0), 0);
+});
+
+test('glide hands out the whole scroll step smoothly, never faster than the cap', () => {
+  let left = 5, moved = 0;
+  for (let i = 0; i < 600; i++) { const g = M.glideStep(left, 1 / 60); assert.ok(Math.abs(g) <= M.GLIDE_MAX / 60 + 1e-9); left -= g; moved += g; }
+  near(moved, 5, 0.01);
+  assert.ok(M.glideStep(-1, 1 / 60) < 0);
+});
+
 test('shader numbers come from dive-math (single source)', () => {
   assert.equal(M.glsl(1), '1.0');
   assert.equal(M.glsl(0.7), '0.7');
