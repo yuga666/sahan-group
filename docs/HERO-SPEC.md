@@ -45,7 +45,7 @@ other images.
 - Opens at T = 4.1 and never stands still: left alone it drifts inward at 0.085 pictures/s.
 - SCROLL (owner request 28 Dec 2026, replaces the wheel and touch pushes below): the page scroll moves the dive. The runway
   (`.dive` 420vh, so 320vh of scrolling) carries the loop from wherever it is to T = 18.2: past Kaze (17), into Pure
-  Spring (18). Each step is handed out smoothly (rate 7/s, at most 7 pictures/s). See `scrollDive` and `glideStep`.
+  Spring (18). Each step is handed out smoothly (rate 7/s, at most 14 pictures/s); scrolling back to the top returns to the opening picture. Arrow and Page keys only scroll the page. See `scrollDive` and `glideStep`.
 - (Until 28 Dec) Wheel/trackpad: each wheel event adds clamp(deltaY, -240, 240) × 0.0022 pictures/s to the speed (line/page
   modes converted to px first). Down dives in, up backs out.
 - Drag (mouse/touch): every px dragged upward adds 0.008 to speed, downward subtracts. Cursor grab / grabbing.
@@ -62,9 +62,9 @@ other images.
 ## 4. Interface (over the picture)
 Fonts: Helvetica Neue (`--font-body`; since 28 Dec, was Poppins). Text white unless noted. Two shades:
 from top rgba(8,14,26,.42) → transparent at 24% height; from bottom rgba(6,10,20,.72) → → .38 at 38% → transparent at 64% (deeper since 1 Dec so the intro reads on bright photos).
-- Navigation: the shared site header (top, padding 30px top, 6.5vw sides), Poppins 13px/500, link gap
+- Navigation: the shared site header (top, padding 30px top, 6.5vw sides), Helvetica 13px/500, link gap
   clamp(18px, 3vw, 52px); hover: 1px white underline grows from the left in .5s and leaves to the right.
-- Wordmark top centre: "SAHAN" Marcellus clamp(30px, 3.1vw, 46px) letter-spacing .2em; under it "GROUP" Poppins
+- (Replaced 30 Nov by the Sahan Group logo image.) Was: wordmark top centre: "SAHAN" Marcellus clamp(30px, 3.1vw, 46px) letter-spacing .2em; under it "GROUP" Poppins
   10px/600 letter-spacing .42em.
 - Fixed Sahan intro bottom-left (owner request 1 Dec; replaces the chapter headline, which no longer changes):
   "EST. 2001 · GAMPAHA" (sun, 28px hairline) and "SAHAN GROUP · SRI LANKA", h1 "25 years of / proven trust."
@@ -81,7 +81,7 @@ from top rgba(8,14,26,.42) → transparent at 24% height; from bottom rgba(6,10,
   soft warm glow riding the line at the current height.
 - Scroll cue (28 Dec, all screen sizes): gold outlined mouse with a dot that drops and fades every 1.6s, "Scroll now"
   (gold, 14px/700) and "See who we are" (white, 13px/500). Stays until Pure Spring is reached. Full spec: SCROLL-CUE-AND-FONTS.md.
-- Loader: full-screen #0d1420 with "SAHAN" in Marcellus 40px and a 160px hairline that fills as the 512px pictures
+- Loader: full-screen #0d1420 with the Sahan Group logo and a 160px hairline that fills as the 512px pictures
   arrive; fades out over 1s, then nav, headline, cards and ruler rise 16px and fade in, staggered .15–.6s
   (cubic-bezier(.16,1,.3,1)). If WebGL 2 is unavailable or images fail, show a static fallback (still image or
   gradient) and still remove the loader within 6s.
@@ -91,6 +91,6 @@ Chapter from the integer picture index of the picture filling most of the screen
 picture after the one that currently fills most of the screen. Between two pictures the height eases smoothly.
 
 ## 6. Small screens
-Below 980px the scroll hint is hidden. Below 760px the side links and ruler are hidden, wordmark stays centred,
+The scroll cue shows at every width (positions in SCROLL-CUE-AND-FONTS.md). Below 760px the side links and ruler are hidden, wordmark stays centred,
 headline 12vw and sits 150px above the bottom, the two cards span the width at the bottom (20px insets, 10px
 apart; thumbnail 64×52, no arrow button, long card text ends in an ellipsis). Picture always covers the screen.

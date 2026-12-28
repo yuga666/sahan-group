@@ -393,7 +393,8 @@ function init(root) {
   function goLive() {
     if (failed) return;
     live = true;
-    clearTimeout(giveUp);
+    clearTimeout(giveUp); clearTimeout(giveUpWaiting);
+    glide = M.scrollDive(T, window.scrollY, window.scrollY, root.offsetHeight - innerHeight); // scrolled while loading
     setState('ready');
     kick();
   }
@@ -401,7 +402,7 @@ function init(root) {
   function giveUpForGood() {
     if (failed) return;
     failed = true;
-    clearTimeout(giveUp);
+    clearTimeout(giveUp); clearTimeout(giveUpWaiting);
     stop();
     drainQueues();
     root.classList.add('is-still'); // nothing to dive through: back to the short runway
@@ -417,6 +418,8 @@ function init(root) {
   }
   // The loader never stays more than ~6 s: show the still and keep loading behind it.
   const giveUp = setTimeout(() => { if (!live) goFallback(); }, 5000);
+  // Still nothing after 30 s (requests that never answer): stay with the still and its short runway.
+  const giveUpWaiting = setTimeout(() => { if (!live) giveUpForGood(); }, 30000);
 
   /* ---------- input: page scroll, drag, keys ---------- */
   const nudge = (amount) => { motion = M.push(motion, amount); };
@@ -454,8 +457,6 @@ function init(root) {
     const t = e.target instanceof Element ? e.target : null;
     if (t && t.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), dialog[open]')) return;
     switch (e.key) {
-      case 'ArrowDown': case 'PageDown': nudge(M.KEY_PUSH); break;
-      case 'ArrowUp': case 'PageUp': nudge(-M.KEY_PUSH); break;
       case ' ': case 'Spacebar':
         if (t && t.closest('button, a[href], summary, [role="button"]')) return;
         e.preventDefault();
@@ -469,7 +470,9 @@ function init(root) {
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([e]) => {
       inView = e.isIntersecting;
-      if (inView) kick(); else stop();
+      if (inView) { kick(); return; }
+      stop();
+      T = M.wrapIndex(T + glide); glide = 0; // left mid glide: coming back finds the picture the scroll had reached
     }).observe(root);
   }
 

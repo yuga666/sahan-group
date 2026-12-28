@@ -124,8 +124,10 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
         const first = (e) => getComputedStyle(e).fontFamily.split(',')[0].replace(/"/g, '').trim();
         const fams = new Set([...document.body.querySelectorAll('*')].filter((e) => e.checkVisibility() && !e.closest('svg')).map(first));
         const h = document.querySelector('.display, .eng-display');
-        return { fams: [...fams].sort(), heading: h && first(h), body: first(document.body) };
+        const faces = await Promise.all(['400 16px Heros', '700 16px Heros', '400 16px Marcellus'].map((f) => document.fonts.load(f)));
+        return { faces: faces.map((l) => l.length && l[0].status), fams: [...fams].sort(), heading: h && first(h), body: first(document.body) };
       });
+      assert.deepEqual(r.faces, ['loaded', 'loaded', 'loaded'], p + ' stand in fonts load');
       assert.equal(r.body, 'Helvetica Neue', p); if (r.heading) assert.equal(r.heading, 'Optima', p);
       assert.deepEqual(r.fams.filter((f) => f && !['Helvetica Neue', 'Optima'].includes(f)), [], p);
       await page.close();
@@ -732,11 +734,12 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
     await page.keyboard.press('Space');
     await page.waitForTimeout(1500);
     assert.ok((await diveT(page)) > p1 + 0.03, 'Space resumes the drift');
-    // ArrowDown pushes inward
+    // PageDown scrolls the page, and the scroll alone moves the dive (no second push from the key)
     const k0 = await diveT(page);
-    await page.keyboard.press('ArrowDown');
-    await page.waitForTimeout(800);
-    assert.ok((await diveT(page)) - k0 > 0.3, 'ArrowDown pushes');
+    await page.keyboard.press('PageDown');
+    await page.waitForTimeout(1500);
+    const moved = (await diveT(page)) - k0, expected = (await page.evaluate(() => scrollY)) * 14.1 / 2880;
+    assert.ok(expected > 1 && Math.abs(moved - expected) < 0.6, `PageDown moved ${moved}, the scroll is worth ${expected}`);
     assert.deepEqual(page.errors, []);
     await page.close();
   });
@@ -786,6 +789,29 @@ module.exports = async function ({ ROOT, BASE, CSP, read, exists, test, newPage 
       await page.close();
     });
   }
+
+  await test('Scrolling while the pictures load still counts once the dive starts', async () => {
+    const page = await newPage({ viewport: { width: 1440, height: 900 } });
+    let release; const gate = new Promise((r) => { release = r; });
+    await page.route('https://images.higgs.ai/**', async (r) => { await gate; await r.fallback(); });
+    await load(page, 'index.html');
+    await page.evaluate(() => window.scrollTo({ top: 2880, behavior: 'instant' }));
+    await page.waitForTimeout(200);
+    release();
+    await diveReady(page);
+    await page.waitForFunction(() => parseFloat(document.querySelector('.dive').dataset.t) >= 18, null, { timeout: 4000 });
+    await page.close();
+  });
+
+  await test('Pictures that never answer: the still keeps the short runway after 30 s', async () => {
+    const page = await newPage({ viewport: { width: 1440, height: 900 } });
+    await page.clock.install();
+    await page.route('https://images.higgs.ai/**', () => {});
+    await load(page, 'index.html');
+    await page.clock.runFor(31000);
+    assert.equal(await page.evaluate(() => document.querySelector('.dive').offsetHeight / innerHeight), 2.2);
+    await page.close();
+  });
 
   await test('At 1024x768 the scroll cue shows, clear of the intro', async () => {
     const page = await newPage({ viewport: { width: 1024, height: 768 } });

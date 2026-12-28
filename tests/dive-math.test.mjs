@@ -71,20 +71,9 @@ test('edgeWidth: 3% soft edge on layers on top; the first one closes from f 0.72
   near(M.edgeWidth(2, 1), M.edgeWidth(1, 0));
 });
 
-test('wheel delta normalisation: px kept, lines x40, pages x page height', () => {
-  assert.equal(M.normalizeWheel(100, 0, 900), 100);
-  assert.equal(M.normalizeWheel(3, 1, 900), 120);
-  assert.equal(M.normalizeWheel(-1, 2, 900), -900);
-});
-
-test('wheelPush: clamp(deltaY, -240, 240) x 0.0022 pictures/s', () => {
-  near(M.wheelPush(100), 0.22);
-  near(M.wheelPush(1000), 240 * 0.0022);
-  near(M.wheelPush(-1000), -240 * 0.0022);
-  assert.equal(M.dragPush(10), 0.08); // 10 px upward
+test('dragging: 0.008 pictures/s per px, upward dives in', () => {
+  assert.equal(M.dragPush(10), 0.08);
   near(M.dragPush(-10), -0.08);
-  assert.equal(M.KEY_PUSH, 0.9);
-  assert.equal(M.CARD_PUSH, 1.5);
 });
 
 test('push clamps speed to +-3.2 and remembers the direction of the last real push', () => {
@@ -349,6 +338,21 @@ test('scroll steps stay even wherever the drift has taken the loop', () => {
     const step = M.scrollDive(T, 100, y, runway);
     assert.ok(step >= 0 && step <= cap, `T ${T} y ${y} step ${step}`);
   }
+});
+
+test('scrolling back to the top always returns to the opening picture', () => {
+  const runway = 2880;
+  for (const start of [M.SCROLL_END_T, 18.9, 12, 7.3]) {
+    let T = start, y = start === 7.3 ? 700 : runway;
+    while (y > 0) { const dy = -Math.min(120, y); y += dy; T += M.scrollDive(T, dy, y, runway); }
+    near(T, M.START_T);
+  }
+});
+
+test('the whole runway is handed out in about a second, so quick scrolling still passes Kaze', () => {
+  let left = M.SCROLL_END_T - M.START_T, t = 0;
+  while (left > 1.2) { left -= M.glideStep(left, 1 / 60); t += 1 / 60; }
+  assert.ok(t < 1.3, t + ' s to reach Kaze');
 });
 
 test('scrolling back up reverses; scrolling below the runway does nothing', () => {

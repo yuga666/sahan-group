@@ -14,8 +14,11 @@ four pictures of scrolling, while Kaze is 13 pictures in. Phones and tablets had
 |---|---|---|
 | Runway | `.dive` 420vh (320vh of scrolling); 220vh with `.is-still` (no WebGL or no pictures) | `dive.css` |
 | Start and end | T 4.1 to T 18.2 (Kaze is 17, Pure Spring is 18) | `START_T`, `SCROLL_END_T` in `dive-math.js` |
-| Smoothing | 7/s, at most 7 pictures per second | `GLIDE_RATE`, `GLIDE_MAX` |
-| Unchanged | slow drift, mouse drag, arrow keys, Space to pause | `dive.js` |
+| Smoothing | 7/s, at most 14 pictures per second | `GLIDE_RATE`, `GLIDE_MAX` |
+| Unchanged | slow drift, mouse drag, Space to pause | `dive.js` |
+
+Arrow and Page keys scroll the page, and that alone moves the loop. Scrolling to the top returns to the opening picture.
+Scrolling done while the pictures load is applied when the loop starts. If they have not arrived in 30 s, the still stays.
 
 If the picture order changes, update `SCROLL_END_T`. If a visitor waits first, the pictures left are spread over the
 scrolling left. If the drift has already passed Pure Spring, scrolling carries on around the loop.

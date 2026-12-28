@@ -11,20 +11,15 @@ export const DRIFT = 0.085;          // pictures/s when left alone
 export const MAX_SPEED = 3.2;        // pictures/s either way
 export const EASE_FAST = 1.6;        // /s while faster than the drift
 export const EASE_SLOW = 0.8;        // /s while slower
-export const WHEEL_CLAMP = 240;      // px
-export const WHEEL_GAIN = 0.0022;    // pictures/s per px
 export const DRAG_GAIN = 0.008;      // pictures/s per px dragged
-export const KEY_PUSH = 0.9;
-export const CARD_PUSH = 1.5;
 export const SCROLL_END_T = 18.2;     // where the scroll runway ends: past Kaze (17), with Pure Spring (18) filling the screen
 export const GLIDE_RATE = 7;         // /s, how quickly a scroll step is handed out
-export const GLIDE_MAX = 7;          // pictures/s at most while handing it out
+export const GLIDE_MAX = 14;         // pictures/s at most while handing it out: the whole runway in about a second
 export const EDGE = 0.03;            // soft edge, fraction of a picture's side
 export const CLOSE_FROM = 0.72;      // the first layer's edge closes from here to f = 1
 export const FADE_IN = 0.45;         // s, a better version fades in over the one shown
 export const SHARP_MAX_SPEED = 1.4;  // no sharp downloads start above this speed
 export const MAX_SHARP_DOWNLOADS = 3;
-export const LINE_PX = 40;           // deltaMode 1 (lines) -> px
 export const MAX_PIXELS = 9.5e6;     // canvas pixel budget
 export const LOD_BIAS = -0.5;        // mip level bias
 export const SHARPEN_FROM = 0.7;     // firming starts when one texel covers 0.7 screen px …
@@ -76,23 +71,18 @@ export function edgeWidth(j, f) {
 }
 
 /* ---------- input ---------- */
-export function normalizeWheel(deltaY, deltaMode, pageHeight) {
-  if (deltaMode === 1) return deltaY * LINE_PX;
-  if (deltaMode === 2) return deltaY * pageHeight;
-  return deltaY;
-}
-export const wheelPush = (px) => clamp(px, -WHEEL_CLAMP, WHEEL_CLAMP) * WHEEL_GAIN;
 /** dy > 0 means dragged upward by dy px (dives in). */
 export const dragPush = (dyUp) => dyUp * DRAG_GAIN;
 
 /** Pictures to travel for a page scroll of dy px that ended y px into the runway. The pictures left before
     SCROLL_END_T are spread over the runway left, so the hero ends in Pure Spring wherever the drift has taken T.
+    Going up works the same way toward START_T, so the top is always the opening picture.
     No step is larger than one whole loop spread over the runway. */
 export function scrollDive(T, dy, y, runway) {
   if (!(runway > 0)) return 0;
   const from = clamp(y - dy, 0, runway), px = clamp(y, 0, runway) - from;
   if (px === 0) return 0;
-  if (px < 0) return (px * (SCROLL_END_T - START_T)) / runway;
+  if (px < 0) return px * Math.min(wrapIndex(T - START_T) / from, N / runway);
   return px * Math.min(wrapIndex(SCROLL_END_T - T) / (runway - from), N / runway);
 }
 
